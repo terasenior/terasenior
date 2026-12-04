@@ -44,33 +44,35 @@ fun LoginScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.TopCenter
         ) {
+            val compactHeight = maxHeight < 760.dp
+            val compactWidth = maxWidth < 600.dp
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 32.dp, vertical = 48.dp),
+                    .padding(horizontal = if (compactWidth) 16.dp else 32.dp, vertical = if (compactHeight) 16.dp else 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Top
             ) {
             // Logo Corporativo
             Image(
                 painter = painterResource(Res.drawable.logo),
                 contentDescription = "Logo Terasenior",
                 modifier = Modifier
-                    .size(140.dp)
+                    .size(if (compactHeight) 80.dp else 120.dp)
                     .clip(RoundedCornerShape(24.dp)),
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(if (compactHeight) 12.dp else 20.dp))
 
             Text(
                 text = "Bienvenido a Terasenior",
-                style = MaterialTheme.typography.headlineLarge.copy(
+                style = (if (compactHeight) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge).copy(
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = (-0.5).sp
                 ),
@@ -82,21 +84,22 @@ fun LoginScreen(
                 text = "Cuidando tu salud mental, día a día",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 4.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(if (compactHeight) 16.dp else 28.dp))
 
             // Formulario
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                    modifier = Modifier.padding(if (compactWidth || compactHeight) 16.dp else 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (compactHeight) 12.dp else 20.dp)
                 ) {
                     // Campo Correo con Icono
                     OutlinedTextField(
@@ -151,7 +154,7 @@ fun LoginScreen(
                         onClick = { viewModel.login() },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(64.dp), // Más alto para facilitar el toque
+                            .height(if (compactHeight) 56.dp else 64.dp),
                         shape = RoundedCornerShape(18.dp),
                         enabled = !state.isLoading,
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
@@ -173,7 +176,7 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(if (compactHeight) 8.dp else 16.dp))
             
             TextButton(onClick = { viewModel.onShowResetDialog(true) }) {
                 Text("¿Olvidaste tu contraseña?", color = MaterialTheme.colorScheme.secondary)
