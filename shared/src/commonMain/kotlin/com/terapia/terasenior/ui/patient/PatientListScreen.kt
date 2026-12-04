@@ -2,9 +2,11 @@ package com.terapia.terasenior.ui.patient
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,12 +19,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.terapia.terasenior.domain.model.patient.Patient
 import com.terapia.terasenior.domain.model.patient.PatientStatus
 import com.terapia.terasenior.ui.components.PaginationControls
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,14 +130,53 @@ fun PatientListScreen(
                             }
                         }
                     } else {
+                        val listState = rememberLazyListState()
+                        val scope = rememberCoroutineScope()
+                        Row(Modifier.weight(1f).fillMaxWidth()) {
                         LazyColumn(
-                            contentPadding = PaddingValues(16.dp),
+                            state = listState,
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 80.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f).fillMaxWidth()
+                            modifier = Modifier.weight(1f).fillMaxHeight()
                         ) {
                             items(state.patients) { patient ->
                                 PatientCard(patient = patient, onClick = { onPatientClick(patient.id) })
                             }
+                        }
+                        if (listState.canScrollForward || listState.canScrollBackward) {
+                            val density = LocalDensity.current
+                            val count = state.patients.size
+                            val visible = listState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
+                            BoxWithConstraints(Modifier.width(32.dp).fillMaxHeight().padding(vertical = 16.dp)) {
+                                val height = with(density) { maxHeight.toPx() }
+                                val thumb = (height * visible.toFloat() / count).coerceIn(minOf(with(density) { 40.dp.toPx() }, height), height)
+                                val travel = (height - thumb).coerceAtLeast(0f)
+                                val last = (count - 1).coerceAtLeast(1)
+                                val progress = when {
+                                    !listState.canScrollBackward -> 0f
+                                    !listState.canScrollForward -> 1f
+                                    else -> (listState.firstVisibleItemIndex.toFloat() / last).coerceIn(0f, 1f)
+                                }
+                                Box(Modifier.align(Alignment.Center).width(6.dp).fillMaxHeight().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant))
+                                Box(Modifier.offset(y = with(density) { (travel * progress).toDp() }).align(Alignment.TopCenter).width(12.dp).height(with(density) { thumb.toDp() }).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).pointerInput(count, travel, last) {
+                                    var dragPosition = 0f
+                                    detectDragGestures(onDragStart = {
+                                        dragPosition = travel * when {
+                                            !listState.canScrollBackward -> 0f
+                                            !listState.canScrollForward -> 1f
+                                            else -> (listState.firstVisibleItemIndex.toFloat() / last).coerceIn(0f, 1f)
+                                        }
+                                    }) { change, drag ->
+                                        change.consume()
+                                        if (travel > 0f) {
+                                            dragPosition = (dragPosition + drag.y).coerceIn(0f, travel)
+                                            val index = (dragPosition / travel * last).roundToInt().coerceIn(0, count - 1)
+                                            scope.launch { listState.scrollToItem(index) }
+                                        }
+                                    }
+                                })
+                            }
+                        }
                         }
                         
                         // CONTROLES DE PAGINACIÓN
