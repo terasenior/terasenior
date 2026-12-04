@@ -1,6 +1,9 @@
 package com.terapia.terasenior.ui.patient
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -8,12 +11,27 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.terapia.terasenior.domain.model.patient.PatientStatus
 import com.terapia.terasenior.util.DateUtils
+import kotlinx.coroutines.launch
+
+private val patientProvinces = listOf("Álava", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz", "Barcelona", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón", "Ciudad Real", "Córdoba", "A Coruña", "Cuenca", "Girona", "Granada", "Guadalajara", "Gipuzkoa", "Huelva", "Huesca", "Illes Balears", "Jaén", "León", "Lleida", "Lugo", "Madrid", "Málaga", "Murcia", "Navarra", "Ourense", "Palencia", "Las Palmas", "Pontevedra", "La Rioja", "Salamanca", "Santa Cruz de Tenerife", "Segovia", "Sevilla", "Soria", "Tarragona", "Teruel", "Toledo", "Valencia", "Valladolid", "Bizkaia", "Zamora", "Zaragoza", "Ceuta", "Melilla")
+
+internal fun isValidPatientNif(value: String): Boolean {
+    val normalized = value.trim().uppercase()
+    if (normalized.isEmpty()) return true
+    if (!Regex("^(?:[0-9]{8}|[XYZ][0-9]{7})[A-Z]$").matches(normalized)) return false
+    val number = when (normalized[0]) { 'X' -> "0" + normalized.substring(1, 8); 'Y' -> "1" + normalized.substring(1, 8); 'Z' -> "2" + normalized.substring(1, 8); else -> normalized.substring(0, 8) }
+    return "TRWAGMYFPDXBNJZSQVHLCKE"[number.toInt() % 23] == normalized.last()
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -59,6 +77,10 @@ fun CreatePatientDialog(
     var status by remember { mutableStateOf(PatientStatus.ACTIVE) }
 
     var selectedTab by remember { mutableStateOf(0) }
+    var provinceExpanded by remember { mutableStateOf(false) }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val nifValid = isValidPatientNif(nif)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -83,11 +105,12 @@ fun CreatePatientDialog(
                     Tab(selected = selectedTab == 3, onClick = { selectedTab = 3 }, text = { Text("Notas") })
                 }
 
-                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     when (selectedTab) {
                         0 -> {
                             OutlinedTextField(value = externalId, onValueChange = { externalId = it }, label = { Text("Nº Expediente / ID Interno") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-                            OutlinedTextField(value = nif, onValueChange = { nif = it }, label = { Text("DNI / NIF") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                            OutlinedTextField(value = nif, onValueChange = { nif = it.uppercase() }, label = { Text("DNI / NIE") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), singleLine = true, isError = !nifValid, supportingText = { if (!nifValid) Text("Comprueba el formato y la letra del DNI o NIE.") })
                             OutlinedTextField(value = admissionDate, onValueChange = { admissionDate = it }, label = { Text("Fecha Alta (DD-MM-AAAA)") }, placeholder = { Text("Ej: 08-08-2026") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                             
                             Text("Estado Inicial", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
@@ -117,7 +140,13 @@ fun CreatePatientDialog(
                                 OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("Población") }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                                 OutlinedTextField(value = postalCode, onValueChange = { postalCode = it }, label = { Text("CP") }, modifier = Modifier.width(100.dp), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                             }
-                            OutlinedTextField(value = province, onValueChange = { province = it }, label = { Text("Provincia") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                            ExposedDropdownMenuBox(expanded = provinceExpanded, onExpandedChange = { provinceExpanded = it }) {
+                                OutlinedTextField(value = province, onValueChange = {}, readOnly = true, label = { Text("Provincia") }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = provinceExpanded) }, modifier = Modifier.fillMaxWidth().menuAnchor(), shape = RoundedCornerShape(12.dp))
+                                ExposedDropdownMenu(expanded = provinceExpanded, onDismissRequest = { provinceExpanded = false }) {
+                                    DropdownMenuItem(text = { Text("Sin seleccionar") }, onClick = { province = ""; provinceExpanded = false })
+                                    patientProvinces.forEach { name -> DropdownMenuItem(text = { Text(name) }, onClick = { province = name; provinceExpanded = false }) }
+                                }
+                            }
                             OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Teléfono Paciente") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                             
                             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
@@ -137,23 +166,41 @@ fun CreatePatientDialog(
                         }
                     }
                 }
+                if (scrollState.maxValue > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    val density = LocalDensity.current
+                    BoxWithConstraints(Modifier.width(28.dp).fillMaxHeight()) {
+                        val height = with(density) { maxHeight.toPx() }
+                        val thumb = (height * scrollState.viewportSize.toFloat() / (scrollState.viewportSize + scrollState.maxValue)).coerceIn(minOf(with(density) { 40.dp.toPx() }, height), height)
+                        val travel = (height - thumb).coerceAtLeast(0f)
+                        val offset = travel * scrollState.value / scrollState.maxValue
+                        Box(Modifier.align(Alignment.Center).width(6.dp).fillMaxHeight().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant))
+                        Box(Modifier.align(Alignment.TopCenter).offset(y = with(density) { offset.toDp() }).width(12.dp).height(with(density) { thumb.toDp() }).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).pointerInput(scrollState.maxValue, travel) {
+                            detectDragGestures { change, drag -> change.consume(); if (travel > 0f) scope.launch { scrollState.scrollBy(drag.y * scrollState.maxValue / travel) } }
+                        })
+                    }
+                }
+                }
             }
         },
         confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+            if (!nifValid) Text("Revisa el DNI/NIE en Admin", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { 
                     onConfirm(
                         firstName, lastName, preferredName, 
                         DateUtils.toDbFormat(birthDate), 
-                        externalId, nif, 
+                        externalId, nif.trim().uppercase(),
                         DateUtils.toDbFormat(admissionDate), 
                         address, city, postalCode, province, phone, contactName, contactPhone, notes, status
                     ) 
                 },
-                enabled = firstName.isNotBlank() && lastName.isNotBlank() && !isLoading,
+                enabled = firstName.isNotBlank() && lastName.isNotBlank() && nifValid && !isLoading,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Finalizar Alta")
+            }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !isLoading) { Text("Cancelar") } },
