@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -882,21 +883,24 @@ private fun ManualActivityLogEditorDialog(
     var resultNotes by remember { mutableStateOf("") }
     var behavior by remember { mutableStateOf("") }
     var validationError by remember { mutableStateOf<String?>(null) }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
     fun nullable(value: String) = value.trim().ifBlank { null }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth(if (layout.isCompactWidth) 0.96f else 0.72f)
+            modifier = Modifier.fillMaxWidth(if (layout.isCompactWidth) 0.96f else 0.72f).widthIn(max = 1000.dp)
                 .fillMaxHeight(if (layout.isCompactHeight) 0.94f else 0.84f)
                 .heightIn(max = 780.dp)
         ) {
             Column(Modifier.padding(if (layout.isCompactHeight) 16.dp else 24.dp)) {
                 Text("Registrar actividad manual", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Fecha en formato AAAA-MM-DD. La valoración 0-4 es opcional.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Fecha en formato AAAA-MM-DD. La valoración 0-4 es opcional. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DischargeField("Fecha *", activityDate) { activityDate = it }
                     DischargeField("Actividad *", activityName) { activityName = it }
                     DischargeField("Área terapéutica", area) { area = it }
@@ -907,7 +911,7 @@ private fun ManualActivityLogEditorDialog(
                         }
                     }
                     Text("Valoración del resultado (0-4)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf<Int?>(null, 0, 1, 2, 3, 4).forEach { value ->
                             FilterChip(selected = score == value, onClick = { score = value }, label = { Text(value?.toString() ?: "Sin valorar") })
                         }
@@ -916,6 +920,25 @@ private fun ManualActivityLogEditorDialog(
                     DischargeField("Resultado y desempeño", resultNotes, 4) { resultNotes = it }
                     DischargeField("Observaciones conductuales", behavior, 4) { behavior = it }
                     validationError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+                if (scrollState.maxValue > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    val density = LocalDensity.current
+                    BoxWithConstraints(Modifier.width(28.dp).fillMaxHeight()) {
+                        val heightPx = with(density) { maxHeight.toPx() }
+                        val minThumb = minOf(with(density) { 40.dp.toPx() }, heightPx)
+                        val thumbHeight = (heightPx * scrollState.viewportSize.toFloat() / (scrollState.viewportSize + scrollState.maxValue)).coerceIn(minThumb, heightPx)
+                        val travel = (heightPx - thumbHeight).coerceAtLeast(0f)
+                        val offset = travel * scrollState.value / scrollState.maxValue
+                        Box(Modifier.align(Alignment.Center).width(6.dp).fillMaxHeight().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant))
+                        Box(Modifier.offset(y = with(density) { offset.toDp() }).align(Alignment.TopCenter).width(12.dp).height(with(density) { thumbHeight.toDp() }).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).pointerInput(scrollState.maxValue, travel) {
+                            detectDragGestures { change, drag ->
+                                change.consume()
+                                if (travel > 0f) scope.launch { scrollState.scrollBy(drag.y * scrollState.maxValue / travel) }
+                            }
+                        })
+                    }
+                }
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
