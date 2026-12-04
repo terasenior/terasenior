@@ -436,6 +436,13 @@ private fun PatientDischargeTab(state: PatientDetailUiState.Success, viewModel: 
                             Text(discharge.dischargeReason, style = MaterialTheme.typography.bodyMedium)
                             if (discharge.isVoluntary) Text("Alta voluntaria", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                             Text("Registrada por ${discharge.authorName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (dischargePrintingAvailable()) {
+                                TextButton(onClick = { printDischargeReport(state.patient, discharge) }) {
+                                    Icon(Icons.Default.Print, contentDescription = null)
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Imprimir informe")
+                                }
+                            }
                         }
                     }
                 }
@@ -475,6 +482,8 @@ private fun PatientDischargeEditorDialog(
     var declarantRelationship by remember { mutableStateOf("") }
     var declarationDate by remember { mutableStateOf("") }
     var validationError by remember { mutableStateOf<String?>(null) }
+    val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
 
     fun nullable(value: String) = value.trim().ifBlank { null }
     fun isIsoDate(value: String) = value.isBlank() || Regex("\\d{4}-\\d{2}-\\d{2}").matches(value)
@@ -484,15 +493,16 @@ private fun PatientDischargeEditorDialog(
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth(if (layout.isCompactWidth) 0.96f else 0.78f)
+            modifier = Modifier.fillMaxWidth(if (layout.isCompactWidth) 0.96f else 0.78f).widthIn(max = 1000.dp)
                 .fillMaxHeight(if (layout.isCompactHeight) 0.94f else 0.88f)
                 .heightIn(max = 860.dp)
         ) {
             Column(Modifier.padding(if (layout.isCompactHeight) 16.dp else 24.dp)) {
                 Text("Registrar alta", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Las fechas se introducen en formato AAAA-MM-DD.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Las fechas se introducen en formato AAAA-MM-DD. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     DischargeField("Fecha de valoración CEDEC", assessmentDate) { assessmentDate = it }
                     DischargeField("Fecha de llegada al servicio", serviceArrivalDate) { serviceArrivalDate = it }
                     DischargeField("Fecha de inicio de intervención", interventionStartDate) { interventionStartDate = it }
@@ -513,6 +523,25 @@ private fun PatientDischargeEditorDialog(
                         DischargeField("Fecha de declaración *", declarationDate) { declarationDate = it }
                     }
                     validationError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+                if (scrollState.maxValue > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    val density = LocalDensity.current
+                    BoxWithConstraints(Modifier.width(28.dp).fillMaxHeight()) {
+                        val heightPx = with(density) { maxHeight.toPx() }
+                        val minThumb = minOf(with(density) { 40.dp.toPx() }, heightPx)
+                        val thumbHeight = (heightPx * scrollState.viewportSize.toFloat() / (scrollState.viewportSize + scrollState.maxValue)).coerceIn(minThumb, heightPx)
+                        val travel = (heightPx - thumbHeight).coerceAtLeast(0f)
+                        val offset = travel * scrollState.value / scrollState.maxValue
+                        Box(Modifier.align(Alignment.Center).width(6.dp).fillMaxHeight().clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant))
+                        Box(Modifier.offset(y = with(density) { offset.toDp() }).align(Alignment.TopCenter).width(12.dp).height(with(density) { thumbHeight.toDp() }).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).pointerInput(scrollState.maxValue, travel) {
+                            detectDragGestures { change, drag ->
+                                change.consume()
+                                if (travel > 0f) scope.launch { scrollState.scrollBy(drag.y * scrollState.maxValue / travel) }
+                            }
+                        })
+                    }
+                }
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
