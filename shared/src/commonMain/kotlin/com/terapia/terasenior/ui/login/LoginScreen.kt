@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.terapia.terasenior.models.Profile
 import org.jetbrains.compose.resources.painterResource
 import terasenior.shared.generated.resources.Res
-import terasenior.shared.generated.resources.logo
+import terasenior.shared.generated.resources.logo_sin_lema
 
 @Composable
 fun LoginScreen(
@@ -60,7 +60,7 @@ fun LoginScreen(
             ) {
             // Logo Corporativo
             Image(
-                painter = painterResource(Res.drawable.logo),
+                painter = painterResource(Res.drawable.logo_sin_lema),
                 contentDescription = "Logo Terasenior",
                 modifier = Modifier
                     .size(if (compactHeight) 80.dp else 120.dp)
