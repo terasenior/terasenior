@@ -100,7 +100,7 @@ object MemoryExerciseCatalog {
         val level = challengeLevel.coerceIn(1, 5)
         val triple = when (family) {
             Family.VISUAL -> choice("Mira y recuerda. ¿Qué objeto aparece en la imagen?", card.name, cards.filter { it != card }.map { it.name }, level)
-            Family.ASSOCIATION -> choice("Recuerda la relación: ¿qué palabra va con \"${card.name}\"?", card.category, cards.filter { it.category != card.category }.map { it.category }, level)
+            Family.ASSOCIATION -> choice("¿Qué actividad o función se relaciona con \"${card.name}\"?", card.use, cards.filter { it.use != card.use }.map { it.use }, level)
             Family.CATEGORY -> choice("¿A qué grupo pertenece \"${card.name}\"?", card.category, listOf("Fruta", "Animal", "Hogar", "Objeto", "Transporte").filter { it != card.category }, level)
             Family.LOCATION -> choice("Recuerda dónde solemos encontrarlo. ¿Dónde está \"${card.name}\"?", card.place, cards.filter { it.place != card.place }.map { it.place }, level)
             Family.USE -> choice("¿Para qué se usa \"${card.name}\"?", card.use, cards.filter { it.use != card.use }.map { it.use }, level)
@@ -210,6 +210,6 @@ object MemoryExerciseCatalog {
 
     private fun choice(text: String, correct: String, wrong: List<String>, level: Int): Triple<String, List<String>, String> {
         val count = when (level) { 1, 2 -> 2; 3 -> 3; else -> 4 }
-        return Triple(text, (listOf(correct) + wrong.filter { it != correct }).take(count).shuffled(), correct)
+        return Triple(text, (listOf(correct) + wrong.filter { it != correct }).distinct().take(count).shuffled(), correct)
     }
 }
