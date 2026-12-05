@@ -100,8 +100,8 @@ object MemoryExerciseCatalog {
         val level = challengeLevel.coerceIn(1, 5)
         val triple = when (family) {
             Family.VISUAL -> choice("Mira y recuerda. ¿Qué objeto aparece en la imagen?", card.name, cards.filter { it != card }.map { it.name }, level)
-            Family.ASSOCIATION -> choice("¿Qué actividad o función se relaciona con \"${card.name}\"?", card.use, cards.filter { it.use != card.use }.map { it.use }, level)
-            Family.CATEGORY -> choice("¿A qué grupo pertenece \"${card.name}\"?", card.category, listOf("Fruta", "Animal", "Hogar", "Objeto", "Transporte").filter { it != card.category }, level)
+            Family.ASSOCIATION -> association(number, level)
+            Family.CATEGORY -> category(card, level)
             Family.LOCATION -> choice("Recuerda dónde solemos encontrarlo. ¿Dónde está \"${card.name}\"?", card.place, cards.filter { it.place != card.place }.map { it.place }, level)
             Family.USE -> choice("¿Para qué se usa \"${card.name}\"?", card.use, cards.filter { it.use != card.use }.map { it.use }, level)
             Family.SEQUENCE -> sequence(number, level)
@@ -114,6 +114,101 @@ object MemoryExerciseCatalog {
             Family.PROCEDURAL -> procedural(number, level)
         }
         return MemoryQuestion(distinctCatalogPrompt(triple.first, number), triple.second, triple.third, activity.imageUrl)
+    }
+
+    private data class Association(val question: String, val answer: String, val wrong: List<String>)
+
+    private fun association(number: Int, level: Int): Triple<String, List<String>, String> {
+        val examples = listOf(
+            listOf(
+                Association("¿Qué clase de alimento es la manzana?", "Una fruta", listOf("Un pescado", "Una bebida", "Un queso")),
+                Association("¿En qué recipiente se pueden poner manzanas junto a otras frutas?", "En un frutero", listOf("En un zapatero", "En un buzón", "En un joyero")),
+                Association("¿Qué se suele hacer antes de comer una manzana sin pelar?", "Lavarla", listOf("Plancharla", "Atornillarla", "Coserla")),
+                Association("¿Qué bebida se puede preparar con manzanas exprimidas?", "Zumo de manzana", listOf("Café", "Leche", "Caldo de pescado")),
+                Association("¿En qué tienda suele venderse la manzana?", "En una frutería", listOf("En una ferretería", "En una zapatería", "En una librería"))
+            ),
+            listOf(
+                Association("¿Qué clase de alimento es el plátano?", "Una fruta", listOf("Un pescado", "Una bebida", "Un queso")),
+                Association("¿Qué se retira normalmente del plátano antes de comerlo?", "La cáscara", listOf("El envoltorio de papel", "La tapa de metal", "La etiqueta de tela")),
+                Association("¿Dónde se pueden poner plátanos junto a otras frutas?", "En un frutero", listOf("En un zapatero", "En un buzón", "En un joyero")),
+                Association("¿En qué establecimiento se compran habitualmente los plátanos?", "En una frutería", listOf("En una ferretería", "En una zapatería", "En una librería")),
+                Association("¿Qué se puede preparar con plátano y leche?", "Un batido", listOf("Una tortilla de patatas", "Un caldo de pescado", "Una infusión de té"))
+            ),
+            listOf(
+                Association("¿Cómo se llama el animal de la imagen que suele ladrar?", "Un perro", listOf("Un caballo", "Un pez", "Un pájaro")),
+                Association("¿Qué sonido suele hacer un perro?", "Ladrar", listOf("Maullar", "Cacarear", "Relinchar")),
+                Association("¿Qué se usa habitualmente para pasear a un perro sujeto?", "Una correa", listOf("Un cinturón de seguridad", "Una cuerda de saltar", "Un cordón de zapato")),
+                Association("¿A qué profesional se lleva un perro si necesita atención médica?", "Al veterinario", listOf("Al dentista de personas", "Al fontanero", "Al peluquero de personas")),
+                Association("¿Dónde puede dormir un perro en casa?", "En su cama o cesta", listOf("En el fregadero", "En el horno", "En una estantería estrecha"))
+            ),
+            listOf(
+                Association("¿Cómo se llama el animal de la imagen que suele maullar?", "Un gato", listOf("Un caballo", "Un pez", "Un pájaro")),
+                Association("¿Qué sonido suele hacer un gato?", "Maullar", listOf("Ladrar", "Cacarear", "Relinchar")),
+                Association("¿Qué puede usar un gato doméstico para afilar sus uñas?", "Un rascador", listOf("Un despertador", "Un paraguas", "Una cuchara")),
+                Association("¿A qué profesional se lleva un gato si necesita atención médica?", "Al veterinario", listOf("Al fontanero", "Al mecánico", "Al panadero")),
+                Association("¿Qué recipiente se usa habitualmente para que un gato beba agua?", "Un cuenco", listOf("Un zapato", "Un libro", "Una caja de herramientas"))
+            ),
+            listOf(
+                Association("¿Para qué sirve un reloj?", "Para saber la hora", listOf("Para cortar papel", "Para beber agua", "Para peinarse")),
+                Association("¿Qué números suele mostrar la esfera de un reloj de agujas?", "Del 1 al 12", listOf("Del 1 al 3", "Del 20 al 30", "Del 50 al 60")),
+                Association("¿Qué señala la aguja larga de un reloj convencional?", "Los minutos", listOf("Los meses", "Los años", "Las estaciones")),
+                Association("¿Qué aparato podemos consultar para saber si es la hora de una cita?", "Un reloj", listOf("Un peine", "Un plato", "Una almohada")),
+                Association("¿Dónde se lleva habitualmente un reloj de pulsera?", "En la muñeca", listOf("En el tobillo del zapato", "En la oreja", "En el bolsillo de un abrigo ajeno"))
+            ),
+            listOf(
+                Association("¿Para qué se usa habitualmente una taza?", "Para beber", listOf("Para sentarse", "Para peinarse", "Para abrir una puerta")),
+                Association("¿Qué bebida caliente se puede servir en una taza?", "Una infusión", listOf("Una ensalada", "Una tostada", "Una naranja entera")),
+                Association("¿Por dónde se suele sujetar una taza que tiene asa?", "Por el asa", listOf("Por una página", "Por un cordón", "Por una cremallera")),
+                Association("¿Dónde se suele colocar una taza para servir una bebida?", "Sobre una mesa", listOf("Dentro de un zapato", "En una percha", "Bajo una almohada")),
+                Association("¿Qué conviene hacer con una taza después de usarla?", "Lavarla", listOf("Plancharla", "Coserla", "Regarla"))
+            ),
+            listOf(
+                Association("¿Para qué sirve una silla?", "Para sentarse", listOf("Para beber", "Para llamar por teléfono", "Para escribir con tinta")),
+                Association("¿Qué parte de la silla sostiene la espalda?", "El respaldo", listOf("La cerradura", "La pantalla", "La página")),
+                Association("¿Qué mueble suele colocarse junto a una mesa para sentarse?", "Una silla", listOf("Un espejo", "Una lámpara", "Un reloj")),
+                Association("¿Qué se apoya normalmente en el asiento de una silla?", "La persona que se sienta", listOf("Una cortina colgada", "Una lámpara del techo", "Un cuadro de la pared")),
+                Association("¿Qué conviene comprobar antes de sentarse en una silla?", "Que esté estable", listOf("Que tenga batería", "Que marque la hora", "Que tenga páginas"))
+            ),
+            listOf(
+                Association("¿Para qué sirve un teléfono?", "Para llamar", listOf("Para sentarse", "Para cortar pan", "Para barrer")),
+                Association("¿Qué dato necesitamos normalmente para llamar a una persona por teléfono?", "Su número de teléfono", listOf("Su talla de zapato", "El color de su casa", "Su comida favorita")),
+                Association("¿Qué hacemos habitualmente al terminar una llamada?", "Colgar", listOf("Pasar de página", "Cerrar una cremallera", "Apagar una vela")),
+                Association("¿Qué aparato permite hablar con alguien que está lejos?", "Un teléfono", listOf("Un cojín", "Una servilleta", "Una percha")),
+                Association("¿Qué parte de un teléfono tradicional se acerca al oído?", "El auricular", listOf("El respaldo", "El asa de la taza", "La tapa de un libro"))
+            ),
+            listOf(
+                Association("¿Para qué se utiliza un libro?", "Para leer", listOf("Para beber", "Para sentarse", "Para llamar")),
+                Association("¿Qué se pasa al avanzar en la lectura de un libro de papel?", "Las páginas", listOf("Las cucharas", "Las ruedas", "Las persianas")),
+                Association("¿Dónde se pueden pedir libros prestados?", "En una biblioteca", listOf("En una gasolinera", "En una farmacia", "En una panadería")),
+                Association("¿Qué se usa para recordar la página por la que vamos leyendo?", "Un marcapáginas", listOf("Un paraguas", "Un vaso", "Una llave inglesa")),
+                Association("¿Dónde se suelen guardar libros en casa?", "En una estantería", listOf("En el congelador", "En el fregadero", "En el cubo de basura"))
+            ),
+            listOf(
+                Association("¿Para qué sirve un autobús?", "Para transportar pasajeros", listOf("Para conservar alimentos fríos", "Para cocinar", "Para coser ropa")),
+                Association("¿Dónde se espera normalmente un autobús urbano?", "En una parada", listOf("En una ducha", "En una cocina", "En una cama")),
+                Association("¿Quién conduce habitualmente un autobús?", "El conductor o la conductora", listOf("El panadero o la panadera", "El jardinero o la jardinera", "El bibliotecario o la bibliotecaria")),
+                Association("¿Qué se puede consultar para saber cuándo llega el autobús?", "El horario", listOf("Una receta de cocina", "La etiqueta de una camisa", "Un menú de restaurante")),
+                Association("¿Qué se suele necesitar para viajar en autobús?", "Un billete o abono válido", listOf("Un tenedor", "Una almohada", "Un delantal"))
+            )
+        )
+        val item = examples[(number - 1) % cards.size][(number - 1) / cards.size]
+        return choice(item.question, item.answer, item.wrong, level)
+    }
+
+    private fun category(card: Card, level: Int): Triple<String, List<String>, String> {
+        val group = when (card.name) {
+            "Manzana", "Plátano" -> "Fruta"
+            "Perro", "Gato" -> "Animal"
+            "Reloj" -> "Instrumento para medir el tiempo"
+            "Taza" -> "Recipiente para beber"
+            "Silla" -> "Mueble para sentarse"
+            "Teléfono" -> "Aparato para comunicarse"
+            "Libro" -> "Material de lectura"
+            else -> "Medio de transporte"
+        }
+        val alternatives = listOf("Fruta", "Animal", "Medio de transporte", "Prenda de vestir", "Instrumento musical")
+            .filter { it != group }
+        return choice("¿Cuál de estos grupos describe mejor \"${card.name}\"?", group, alternatives, level)
     }
 
     private fun sequence(number: Int, level: Int): Triple<String, List<String>, String> {
