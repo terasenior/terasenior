@@ -115,11 +115,10 @@ fun CreatePatientDialog(
                             
                             Text("Estado Inicial", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                PatientStatus.entries.filter { it != PatientStatus.BAJA }.forEach { s ->
+                                listOf(PatientStatus.ACTIVE, PatientStatus.INACTIVE).forEach { s ->
                                     val label = when(s) {
                                         PatientStatus.ACTIVE -> "Activo"
                                         PatientStatus.INACTIVE -> "Inactivo"
-                                        PatientStatus.DISCHARGED -> "Alta"
                                         else -> ""
                                     }
                                     if (label.isNotEmpty()) {
