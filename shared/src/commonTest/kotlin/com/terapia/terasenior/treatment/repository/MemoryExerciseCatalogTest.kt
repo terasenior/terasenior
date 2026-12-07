@@ -3,6 +3,7 @@ package com.terapia.terasenior.treatment.repository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class MemoryExerciseCatalogTest {
     @Test
@@ -41,5 +42,19 @@ class MemoryExerciseCatalogTest {
         val question = requireNotNull(MemoryExerciseCatalog.question("guided_memory_category_1", 5))
         assertEquals("Fruta", question.correctAnswer)
         assertEquals(setOf("Fruta", "Animal", "Medio de transporte", "Prenda de vestir"), question.options.toSet())
+    }
+
+    @Test
+    fun locationExercisesHaveFiftyDifferentSituationsWithoutMisleadingImages() {
+        val questions = (1..50).map { number ->
+            requireNotNull(MemoryExerciseCatalog.question("guided_memory_location_$number", 5))
+        }
+        assertEquals(50, questions.map { it.text.substringBefore('\n').substringAfter(": ") }.distinct().size)
+        questions.forEach { question ->
+            assertNull(question.imageUrl)
+            assertEquals(4, question.options.distinct().size)
+            assertEquals(1, question.options.count { it == question.correctAnswer })
+            assertTrue(question.text.contains(question.correctAnswer.lowercase()))
+        }
     }
 }

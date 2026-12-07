@@ -3,7 +3,7 @@ package com.terapia.terasenior.treatment.repository
 /** Banco de 650 actividades de memoria con apoyos cotidianos para personas mayores. */
 object MemoryExerciseCatalog {
     data class MemoryExercise(val id: String, val name: String, val description: String, val imageUrl: String)
-    data class MemoryQuestion(val text: String, val options: List<String>, val correctAnswer: String, val imageUrl: String)
+    data class MemoryQuestion(val text: String, val options: List<String>, val correctAnswer: String, val imageUrl: String?)
 
     private data class Card(val name: String, val category: String, val place: String, val use: String, val image: String)
     private val cards = listOf(
@@ -102,7 +102,7 @@ object MemoryExerciseCatalog {
             Family.VISUAL -> choice("Mira y recuerda. ¿Qué objeto aparece en la imagen?", card.name, cards.filter { it != card }.map { it.name }, level)
             Family.ASSOCIATION -> association(number, level)
             Family.CATEGORY -> category(card, level)
-            Family.LOCATION -> choice("Recuerda dónde solemos encontrarlo. ¿Dónde está \"${card.name}\"?", card.place, cards.filter { it.place != card.place }.map { it.place }, level)
+            Family.LOCATION -> location(number, level)
             Family.USE -> choice("¿Para qué se usa \"${card.name}\"?", card.use, cards.filter { it.use != card.use }.map { it.use }, level)
             Family.SEQUENCE -> sequence(number, level)
             Family.DAILY -> daily(number, level)
@@ -113,7 +113,69 @@ object MemoryExerciseCatalog {
             Family.DECLARATIVE -> declarative(number, level)
             Family.PROCEDURAL -> procedural(number, level)
         }
-        return MemoryQuestion(distinctCatalogPrompt(triple.first, number), triple.second, triple.third, activity.imageUrl)
+        return MemoryQuestion(distinctCatalogPrompt(triple.first, number), triple.second, triple.third, if (family == Family.LOCATION) null else activity.imageUrl)
+    }
+
+    private data class LocationScenario(val item: String, val place: String)
+
+    private fun locationScenarios() = listOf(
+        LocationScenario("las gafas", "En el cajón"),
+        LocationScenario("las llaves", "En la mesa"),
+        LocationScenario("la bufanda", "En el armario"),
+        LocationScenario("la carta", "En el bolso"),
+        LocationScenario("la fotografía", "En la estantería"),
+        LocationScenario("el pañuelo", "En el bolsillo"),
+        LocationScenario("el periódico", "En el sofá"),
+        LocationScenario("el monedero", "En el cajón"),
+        LocationScenario("la libreta", "En la mesa"),
+        LocationScenario("el sombrero", "En el armario"),
+        LocationScenario("el billete", "En el bolso"),
+        LocationScenario("el álbum", "En la estantería"),
+        LocationScenario("el ticket", "En el bolsillo"),
+        LocationScenario("la manta", "En el sofá"),
+        LocationScenario("el bolígrafo", "En el cajón"),
+        LocationScenario("el sobre", "En la mesa"),
+        LocationScenario("el abrigo", "En el armario"),
+        LocationScenario("la agenda", "En el bolso"),
+        LocationScenario("el diccionario", "En la estantería"),
+        LocationScenario("la moneda", "En el bolsillo"),
+        LocationScenario("el cojín", "En el sofá"),
+        LocationScenario("la regla", "En el cajón"),
+        LocationScenario("el mantel", "En la mesa"),
+        LocationScenario("el jersey", "En el armario"),
+        LocationScenario("la cartera", "En el bolso"),
+        LocationScenario("la revista", "En la estantería"),
+        LocationScenario("el caramelo", "En el bolsillo"),
+        LocationScenario("el chal", "En el sofá"),
+        LocationScenario("las tijeras", "En el cajón"),
+        LocationScenario("la servilleta", "En la mesa"),
+        LocationScenario("la chaqueta", "En el armario"),
+        LocationScenario("la tarjeta", "En el bolso"),
+        LocationScenario("el marco de fotos", "En la estantería"),
+        LocationScenario("el papel doblado", "En el bolsillo"),
+        LocationScenario("el mando", "En el sofá"),
+        LocationScenario("la goma de borrar", "En el cajón"),
+        LocationScenario("la lista de la compra", "En la mesa"),
+        LocationScenario("el vestido", "En el armario"),
+        LocationScenario("el estuche", "En el bolso"),
+        LocationScenario("el cuaderno de recetas", "En la estantería"),
+        LocationScenario("la ficha", "En el bolsillo"),
+        LocationScenario("el muñeco de tela", "En el sofá"),
+        LocationScenario("el sacapuntas", "En el cajón"),
+        LocationScenario("la bandeja", "En la mesa"),
+        LocationScenario("el pantalón", "En el armario"),
+        LocationScenario("el neceser", "En el bolso"),
+        LocationScenario("el archivador", "En la estantería"),
+        LocationScenario("el botón", "En el bolsillo"),
+        LocationScenario("la funda de las gafas", "En el sofá"),
+        LocationScenario("el marcapáginas", "En el cajón")
+    )
+
+    private fun location(number: Int, level: Int): Triple<String, List<String>, String> {
+        val scenario = locationScenarios()[number - 1]
+        val options = listOf("En el cajón", "En la mesa", "En el armario", "En el bolso", "En la estantería", "En el bolsillo", "En el sofá")
+        val text = "Recuerda: Carmen ha dejado ${scenario.item} ${scenario.place.lowercase()}. ¿Dónde ha dejado ${scenario.item}?"
+        return choice(text, scenario.place, options.filter { it != scenario.place }, level)
     }
 
     private data class Association(val question: String, val answer: String, val wrong: List<String>)
