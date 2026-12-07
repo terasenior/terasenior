@@ -39,6 +39,17 @@ data class CognitiveAreaSummary(
     val activities: Int
 )
 
+internal fun sameGuidedExerciseGroup(first: String, second: String): Boolean {
+    fun group(type: String): String? {
+        if (!type.startsWith("guided_")) return null
+        val suffix = type.substringAfterLast('_', "")
+        if (suffix.isEmpty() || suffix.any { !it.isDigit() }) return null
+        return type.substringBeforeLast('_')
+    }
+    val firstGroup = group(first) ?: return false
+    return firstGroup == group(second)
+}
+
 sealed interface SessionRunnerUiState {
     data object Loading : SessionRunnerUiState
     data class Playing(
@@ -157,15 +168,25 @@ class SessionRunnerViewModel(
         val nextIndex = state.currentIndex + 1
 
         if (nextIndex < state.exercises.size) {
-            _uiState.value = SessionRunnerUiState.Transition(
-                nextExerciseName = getExerciseDisplayName(state.exercises[nextIndex].exerciseType),
-                nextIndex = nextIndex
-            )
-            
             pendingHits = newAccumulatedHits
             pendingErrors = newAccumulatedErrors
             pendingDuration = newAccumulatedDuration
             pendingOutcomes = newOutcomes
+            val nextExercise = state.exercises[nextIndex]
+            _uiState.value = if (sameGuidedExerciseGroup(currentExercise.exerciseType, nextExercise.exerciseType)) {
+                state.copy(
+                    currentIndex = nextIndex,
+                    accumulatedHits = newAccumulatedHits,
+                    accumulatedErrors = newAccumulatedErrors,
+                    accumulatedDurationSeconds = newAccumulatedDuration,
+                    outcomes = newOutcomes
+                )
+            } else {
+                SessionRunnerUiState.Transition(
+                    nextExerciseName = getExerciseDisplayName(nextExercise.exerciseType),
+                    nextIndex = nextIndex
+                )
+            }
         } else {
             val areaSummaries = try {
                 newOutcomes.groupBy { it.area }.map { (area, results) ->

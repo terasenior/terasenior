@@ -62,17 +62,19 @@ fun SessionRunnerScreen(
             is SessionRunnerUiState.Playing -> {
                 val currentExercise = state.exercises[state.currentIndex]
                 
-                ExerciseRouter(
-                    exercise = currentExercise,
-                    sessionId = state.session.id,
-                    patientId = state.session.patientId,
-                    professionalId = state.session.therapistId,
-                    appointmentId = state.session.appointmentId,
-                    onExerciseCompleted = { hits, errors, duration -> 
-                        viewModel.nextExercise(hits = hits, errors = errors, duration = duration) 
-                    },
-                    onAbort = { viewModel.abortSession() }
-                )
+                key(state.currentIndex) {
+                    ExerciseRouter(
+                        exercise = currentExercise,
+                        sessionId = state.session.id,
+                        patientId = state.session.patientId,
+                        professionalId = state.session.therapistId,
+                        appointmentId = state.session.appointmentId,
+                        onExerciseCompleted = { hits, errors, duration ->
+                            viewModel.nextExercise(hits = hits, errors = errors, duration = duration)
+                        },
+                        onAbort = { viewModel.abortSession() }
+                    )
+                }
 
                 ProfessionalHUD(onShowPanel = { viewModel.toggleProfessionalPanel() })
 
