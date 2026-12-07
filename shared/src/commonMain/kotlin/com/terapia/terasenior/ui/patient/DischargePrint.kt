@@ -2,6 +2,7 @@ package com.terapia.terasenior.ui.patient
 
 import com.terapia.terasenior.domain.model.patient.Patient
 import com.terapia.terasenior.domain.model.patient.PatientDischarge
+import com.terapia.terasenior.util.DateUtils
 
 internal expect fun dischargePrintingAvailable(): Boolean
 internal expect fun printDischargeText(text: String)
@@ -10,16 +11,16 @@ internal fun printDischargeReport(patient: Patient, discharge: PatientDischarge)
     fun value(text: String?) = text?.takeIf { it.isNotBlank() } ?: "No consta"
     val report = buildString {
         appendLine("INFORME DE ALTA")
-        appendLine("Fecha: ${discharge.dischargeDate}")
+        appendLine("Fecha: ${DateUtils.toUserFormat(discharge.dischargeDate)}")
         appendLine()
         appendLine("DATOS DE LA PERSONA USUARIA")
         appendLine("Nombre y apellidos: ${patient.fullName}")
-        appendLine("Fecha de nacimiento: ${value(patient.birthDate)}")
+        appendLine("Fecha de nacimiento: ${value(DateUtils.toUserFormat(patient.birthDate))}")
         appendLine("Domicilio: ${value(listOfNotNull(patient.address, patient.postalCode, patient.city, patient.province).filter { it.isNotBlank() }.joinToString(", "))}")
         appendLine("Teléfono: ${value(patient.phone)}")
-        appendLine("Fecha valoración CEDEC: ${value(discharge.assessmentDate)}")
-        appendLine("Fecha llegada al servicio: ${value(discharge.serviceArrivalDate)}")
-        appendLine("Fecha de inicio de intervención: ${value(discharge.interventionStartDate)}")
+        appendLine("Fecha valoración CEDEC: ${value(DateUtils.toUserFormat(discharge.assessmentDate))}")
+        appendLine("Fecha llegada al servicio: ${value(DateUtils.toUserFormat(discharge.serviceArrivalDate))}")
+        appendLine("Fecha de inicio de intervención: ${value(DateUtils.toUserFormat(discharge.interventionStartDate))}")
         appendLine()
         appendLine("TEMPORALIDAD DEL PROGRAMA DE ESTIMULACIÓN")
         appendLine(value(discharge.programDuration))
@@ -41,7 +42,7 @@ internal fun printDischargeReport(patient: Patient, discharge: PatientDischarge)
             appendLine("Declarante: ${value(discharge.voluntaryDeclarantName)}")
             appendLine("DNI/NIE: ${value(discharge.voluntaryDeclarantDocumentId)}")
             appendLine("Relación con la persona beneficiaria: ${value(discharge.voluntaryDeclarantRelationship)}")
-            appendLine("Fecha de declaración: ${value(discharge.voluntaryDeclarationDate)}")
+            appendLine("Fecha de declaración: ${value(DateUtils.toUserFormat(discharge.voluntaryDeclarationDate))}")
             appendLine("Firma: ____________________________________")
         }
     }

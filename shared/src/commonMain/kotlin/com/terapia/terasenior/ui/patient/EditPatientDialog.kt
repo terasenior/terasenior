@@ -44,6 +44,7 @@ fun EditPatientDialog(
     var status by remember { mutableStateOf(patient.status) }
 
     var selectedTab by remember { mutableStateOf(0) }
+    val datesValid = listOf(birthDate, admissionDate, dischargeDate).all(DateUtils::isValidUserDate)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -118,6 +119,8 @@ fun EditPatientDialog(
             }
         },
         confirmButton = {
+            Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+            if (!datesValid) Text("Revisa las fechas: DD-MM-AAAA", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { 
                     onConfirm(patient.copy(
@@ -131,10 +134,11 @@ fun EditPatientDialog(
                         contactPhone = contactPhone, notes = notes, status = status
                     ))
                 },
-                enabled = firstName.isNotBlank() && lastName.isNotBlank() && !isLoading,
+                enabled = firstName.isNotBlank() && lastName.isNotBlank() && datesValid && !isLoading,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp)) else Text("Guardar Cambios")
+            }
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },

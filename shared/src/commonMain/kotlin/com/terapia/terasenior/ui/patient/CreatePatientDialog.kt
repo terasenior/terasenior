@@ -81,6 +81,7 @@ fun CreatePatientDialog(
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val nifValid = isValidPatientNif(nif)
+    val datesValid = listOf(birthDate, admissionDate).all(DateUtils::isValidUserDate)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -185,6 +186,7 @@ fun CreatePatientDialog(
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
             if (!nifValid) Text("Revisa el DNI/NIE en Admin", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (!datesValid) Text("Revisa las fechas: DD-MM-AAAA", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { 
                     onConfirm(
@@ -195,7 +197,7 @@ fun CreatePatientDialog(
                         address, city, postalCode, province, phone, contactName, contactPhone, notes, status
                     ) 
                 },
-                enabled = firstName.isNotBlank() && lastName.isNotBlank() && nifValid && !isLoading,
+                enabled = firstName.isNotBlank() && lastName.isNotBlank() && nifValid && datesValid && !isLoading,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Finalizar Alta")

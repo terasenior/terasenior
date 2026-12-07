@@ -345,7 +345,7 @@ fun PatientAssessmentTab(state: PatientDetailUiState.Success, viewModel: Patient
                         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) { Text("${index + 1}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), fontWeight = FontWeight.Bold) }
                             Spacer(Modifier.width(14.dp))
-                            Column(Modifier.weight(1f)) { Text("Valoración ${index + 1}", fontWeight = FontWeight.Bold); Text(if (assessment.status == "ACTIVE") "Activa · ${assessment.createdAt.take(10)}" else "Dada de baja · ${assessment.discontinuedAt?.take(10).orEmpty()}", style = MaterialTheme.typography.bodySmall, color = if (assessment.status == "ACTIVE") MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error) }
+                            Column(Modifier.weight(1f)) { Text("Valoración ${index + 1}", fontWeight = FontWeight.Bold); Text(if (assessment.status == "ACTIVE") "Activa · ${DateUtils.toUserFormat(assessment.createdAt.take(10))}" else "Dada de baja · ${DateUtils.toUserFormat(assessment.discontinuedAt?.take(10))}", style = MaterialTheme.typography.bodySmall, color = if (assessment.status == "ACTIVE") MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error) }
                             if (assessment.status == "ACTIVE") { IconButton(onClick = { editing = assessment }) { Icon(Icons.Default.Edit, "Modificar valoración") }; IconButton(onClick = { viewModel.discontinueAssessment(assessment) }) { Icon(Icons.Default.Block, "Dar de baja valoración", tint = MaterialTheme.colorScheme.error) } }
                         }
                     }
@@ -389,7 +389,7 @@ private fun AssessmentEditorDialog(existing: PatientAssessment?, patientId: Stri
                             Text("Trazabilidad de la valoración", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("Creada por: ${existing?.authorName ?: "Se asignará al guardar"}")
                             Text("Puesto: ${existing?.authorRole ?: "Profesional"}")
-                            if (existing != null) { Text("Fecha de creación: ${existing.createdAt.take(16).replace('T', ' ')}"); Text("Última modificación: ${existing.updatedAt.take(16).replace('T', ' ')}"); existing.updatedByName?.let { Text("Modificada por: $it${existing.updatedByRole?.let { role -> " · $role" }.orEmpty()}") }; existing.discontinuedAt?.let { Text("Baja: ${it.take(16).replace('T', ' ')} · ${existing.discontinuedByName.orEmpty()}", color = MaterialTheme.colorScheme.error) } } else Text("El historial se registrará al guardar esta valoración.")
+                            if (existing != null) { Text("Fecha de creación: ${DateUtils.toUserDateTime(existing.createdAt)}"); Text("Última modificación: ${DateUtils.toUserDateTime(existing.updatedAt)}"); existing.updatedByName?.let { Text("Modificada por: $it${existing.updatedByRole?.let { role -> " · $role" }.orEmpty()}") }; existing.discontinuedAt?.let { Text("Baja: ${DateUtils.toUserDateTime(it)} · ${existing.discontinuedByName.orEmpty()}", color = MaterialTheme.colorScheme.error) } } else Text("El historial se registrará al guardar esta valoración.")
                         }
                     }
                 }
@@ -432,7 +432,7 @@ private fun PatientDischargeTab(state: PatientDetailUiState.Success, viewModel: 
                 items(state.discharges, key = { it.id }) { discharge ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Alta · ${discharge.dischargeDate}", fontWeight = FontWeight.Bold)
+                            Text("Alta · ${DateUtils.toUserFormat(discharge.dischargeDate)}", fontWeight = FontWeight.Bold)
                             Text(discharge.dischargeReason, style = MaterialTheme.typography.bodyMedium)
                             if (discharge.isVoluntary) Text("Alta voluntaria", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                             Text("Registrada por ${discharge.authorName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -469,7 +469,7 @@ private fun PatientDischargeEditorDialog(
 ) {
     val layout = LocalTeraseniorLayout.current
     var assessmentDate by remember { mutableStateOf("") }
-    var serviceArrivalDate by remember { mutableStateOf(patient.admissionDate ?: "") }
+    var serviceArrivalDate by remember { mutableStateOf(DateUtils.toUserFormat(patient.admissionDate)) }
     var interventionStartDate by remember { mutableStateOf("") }
     var dischargeDate by remember { mutableStateOf("") }
     var programDuration by remember { mutableStateOf("") }
@@ -486,8 +486,7 @@ private fun PatientDischargeEditorDialog(
     val scope = rememberCoroutineScope()
 
     fun nullable(value: String) = value.trim().ifBlank { null }
-    fun isIsoDate(value: String) = value.isBlank() || Regex("\\d{4}-\\d{2}-\\d{2}").matches(value)
-    fun validDates() = listOf(assessmentDate, serviceArrivalDate, interventionStartDate, dischargeDate, declarationDate).all(::isIsoDate)
+    fun validDates() = listOf(assessmentDate, serviceArrivalDate, interventionStartDate, dischargeDate).all(DateUtils::isValidUserDate) && (!isVoluntary || DateUtils.isValidUserDate(declarationDate))
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
@@ -499,7 +498,7 @@ private fun PatientDischargeEditorDialog(
         ) {
             Column(Modifier.padding(if (layout.isCompactHeight) 16.dp else 24.dp)) {
                 Text("Registrar alta", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Las fechas se introducen en formato AAAA-MM-DD. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Las fechas se introducen en formato DD-MM-AAAA. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -550,18 +549,18 @@ private fun PatientDischargeEditorDialog(
                     Button(onClick = {
                         validationError = when {
                             dischargeDate.isBlank() || reason.isBlank() -> "Indica la fecha y el motivo del alta."
-                            !validDates() -> "Revisa el formato de las fechas: AAAA-MM-DD."
+                            !validDates() -> "Indica fechas válidas en formato DD-MM-AAAA."
                             isVoluntary && listOf(declarantName, declarantDocumentId, declarantRelationship, declarationDate).any { it.isBlank() } -> "Completa todos los datos de la declaración voluntaria."
                             else -> null
                         }
                         if (validationError == null) onSave(PatientDischarge(
                             patientId = patient.id,
-                            assessmentDate = nullable(assessmentDate), serviceArrivalDate = nullable(serviceArrivalDate),
-                            interventionStartDate = nullable(interventionStartDate), dischargeDate = dischargeDate.trim(),
+                            assessmentDate = DateUtils.toDbFormat(assessmentDate), serviceArrivalDate = DateUtils.toDbFormat(serviceArrivalDate),
+                            interventionStartDate = DateUtils.toDbFormat(interventionStartDate), dischargeDate = requireNotNull(DateUtils.toDbFormat(dischargeDate)),
                             programDuration = nullable(programDuration), programFollowUp = nullable(programFollowUp),
                             dischargeReason = reason.trim(), observations = nullable(observations), isVoluntary = isVoluntary,
                             voluntaryDeclarantName = nullable(declarantName), voluntaryDeclarantDocumentId = nullable(declarantDocumentId),
-                            voluntaryDeclarantRelationship = nullable(declarantRelationship), voluntaryDeclarationDate = nullable(declarationDate)
+                            voluntaryDeclarantRelationship = nullable(declarantRelationship), voluntaryDeclarationDate = if (isVoluntary) DateUtils.toDbFormat(declarationDate) else null
                         ))
                     }) {
                         Icon(Icons.Default.Save, null)
@@ -748,7 +747,7 @@ private fun OccupationalFollowUpTab(state: PatientDetailUiState.Success, viewMod
                 items(state.occupationalFollowUps, key = { it.id }) { followUp ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("Seguimiento · ${followUp.followUpDate}", fontWeight = FontWeight.Bold)
+                            Text("Seguimiento · ${DateUtils.toUserFormat(followUp.followUpDate)}", fontWeight = FontWeight.Bold)
                             FollowUpSummary("Indicaciones", followUp.neuropsychologicalIndications)
                             FollowUpSummary("Objetivos", followUp.treatmentObjectives)
                             FollowUpSummary("Intervención", followUp.intervention)
@@ -800,7 +799,7 @@ private fun OccupationalFollowUpEditorDialog(
         ) {
             Column(Modifier.padding(if (layout.isCompactHeight) 16.dp else 24.dp)) {
                 Text("Nuevo seguimiento", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Fecha en formato AAAA-MM-DD. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Fecha en formato DD-MM-AAAA. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -836,11 +835,11 @@ private fun OccupationalFollowUpEditorDialog(
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = {
                         validationError = when {
-                            !Regex("\\d{4}-\\d{2}-\\d{2}").matches(followUpDate.trim()) -> "Indica una fecha válida en formato AAAA-MM-DD."
+                            followUpDate.isBlank() || !DateUtils.isValidUserDate(followUpDate) -> "Indica una fecha válida en formato DD-MM-AAAA."
                             else -> null
                         }
                         if (validationError == null) onSave(OccupationalFollowUp(
-                            patientId = patientId, followUpDate = followUpDate.trim(),
+                            patientId = patientId, followUpDate = requireNotNull(DateUtils.toDbFormat(followUpDate)),
                             neuropsychologicalIndications = nullable(indications), treatmentObjectives = nullable(objectives),
                             intervention = nullable(intervention), observations = nullable(observations), signatureName = nullable(signatureName)
                         ))
@@ -877,7 +876,7 @@ private fun ManualActivityLogTab(state: PatientDetailUiState.Success, viewModel:
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(log.activityName, fontWeight = FontWeight.Bold)
-                            Text("${log.activityDate} · Complejidad ${log.complexity.lowercase().replaceFirstChar { it.uppercase() }}", style = MaterialTheme.typography.bodySmall)
+                            Text("${DateUtils.toUserFormat(log.activityDate)} · Complejidad ${log.complexity.lowercase().replaceFirstChar { it.uppercase() }}", style = MaterialTheme.typography.bodySmall)
                             log.therapeuticArea?.let { Text("Área: $it", style = MaterialTheme.typography.bodySmall) }
                             log.performanceScore?.let { Text("Resultado: $it/4", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
                             log.durationMinutes?.let { Text("Duración: $it min", style = MaterialTheme.typography.bodySmall) }
@@ -926,7 +925,7 @@ private fun ManualActivityLogEditorDialog(
         ) {
             Column(Modifier.padding(if (layout.isCompactHeight) 16.dp else 24.dp)) {
                 Text("Registrar actividad manual", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Fecha en formato AAAA-MM-DD. La valoración 0-4 es opcional. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Fecha en formato DD-MM-AAAA. La valoración 0-4 es opcional. Desplázate para completar todos los campos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -975,12 +974,12 @@ private fun ManualActivityLogEditorDialog(
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = {
                         validationError = when {
-                            !Regex("\\d{4}-\\d{2}-\\d{2}").matches(activityDate.trim()) -> "Indica una fecha válida en formato AAAA-MM-DD."
+                            activityDate.isBlank() || !DateUtils.isValidUserDate(activityDate) -> "Indica una fecha válida en formato DD-MM-AAAA."
                             activityName.isBlank() -> "Indica la actividad realizada."
                             else -> null
                         }
                         if (validationError == null) onSave(ManualActivityLog(
-                            patientId = patientId, activityDate = activityDate.trim(), activityName = activityName.trim(),
+                            patientId = patientId, activityDate = requireNotNull(DateUtils.toDbFormat(activityDate)), activityName = activityName.trim(),
                             therapeuticArea = nullable(area), complexity = complexity, performanceScore = score,
                             durationMinutes = duration.toIntOrNull(), resultNotes = nullable(resultNotes),
                             behavioralObservations = nullable(behavior)
