@@ -82,6 +82,7 @@ fun CreateSessionWizard(
                     category = uiState.selectedCategory ?: "",
                     selectedExercises = uiState.selectedExercises,
                     onToggle = viewModel::toggleExercise,
+                    onSetSelected = viewModel::setExercisesSelected,
                     onNext = viewModel::goNextFromExercises
                 )
                 WizardStep.LEVEL_SELECTION -> LevelSelectionStep(onLevelSelected = viewModel::onLevelSelected)
@@ -192,6 +193,7 @@ private fun ExerciseSelectionStep(
     category: String,
     selectedExercises: List<ExerciseConfig>,
     onToggle: (type: String, name: String, category: String, desc: String) -> Unit,
+    onSetSelected: (List<ExerciseConfig>, Boolean) -> Unit,
     onNext: () -> Unit
 ) {
     val layout = LocalTeraseniorLayout.current
@@ -243,6 +245,9 @@ private fun ExerciseSelectionStep(
             searchQuery.isBlank() || it.second.contains(searchQuery, ignoreCase = true)
         }
     }
+    val selectionScope = if (selectedPart == null) exercises else filteredExercises
+    val selectedIds = remember(selectedExercises) { selectedExercises.map { it.type }.toSet() }
+    val allSelected = selectionScope.isNotEmpty() && selectionScope.all { it.first in selectedIds }
 
     Box(
         modifier = Modifier
@@ -291,6 +296,19 @@ private fun ExerciseSelectionStep(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        TextButton(
+            onClick = {
+                onSetSelected(selectionScope.map { (type, name, desc) -> ExerciseConfig(type, name, category, description = desc) }, !allSelected)
+            },
+            enabled = selectionScope.isNotEmpty()
+        ) {
+            Text(if (allSelected) {
+                if (selectedPart == null) "Deseleccionar todos los ejercicios de $category" else "Deseleccionar ejercicios mostrados"
+            } else {
+                if (selectedPart == null) "Seleccionar todos los ejercicios de $category" else "Seleccionar ejercicios mostrados"
+            })
         }
 
         val listState = rememberLazyListState()

@@ -128,6 +128,20 @@ class CreateSessionViewModel(
         }
     }
 
+    fun setExercisesSelected(exercises: List<ExerciseConfig>, selected: Boolean) {
+        _uiState.update { state ->
+            val ids = exercises.map { it.type }.toSet()
+            val current = state.selectedExercises
+            val updated = if (selected) {
+                val existingIds = current.map { it.type }.toSet()
+                current + exercises.distinctBy { it.type }.filter { it.type !in existingIds }
+            } else {
+                current.filterNot { it.type in ids }
+            }
+            state.copy(selectedExercises = updated)
+        }
+    }
+
     fun onLevelSelected(level: Int) {
         _uiState.update { state ->
             val updated = state.selectedExercises.map { it.copy(level = level) }
