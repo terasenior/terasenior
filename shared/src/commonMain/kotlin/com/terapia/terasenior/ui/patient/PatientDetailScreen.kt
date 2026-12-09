@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -502,10 +504,12 @@ private fun PatientDischargeEditorDialog(
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DischargeField("Fecha de valoración CEDEC", assessmentDate) { assessmentDate = it }
-                    DischargeField("Fecha de llegada al servicio", serviceArrivalDate) { serviceArrivalDate = it }
-                    DischargeField("Fecha de inicio de intervención", interventionStartDate) { interventionStartDate = it }
-                    DischargeField("Fecha de alta *", dischargeDate) { dischargeDate = it }
+                    DischargeDatePair(layout.isCompactWidth,
+                        "Fecha de valoración CEDEC", assessmentDate, { assessmentDate = it },
+                        "Fecha de llegada al servicio", serviceArrivalDate, { serviceArrivalDate = it })
+                    DischargeDatePair(layout.isCompactWidth,
+                        "Fecha de inicio de intervención", interventionStartDate, { interventionStartDate = it },
+                        "Fecha de alta *", dischargeDate, { dischargeDate = it })
                     DischargeField("Temporalidad del programa", programDuration, minLines = 3) { programDuration = it }
                     DischargeField("Seguimiento del programa", programFollowUp, minLines = 3) { programFollowUp = it }
                     DischargeField("Motivo del alta *", reason, minLines = 3) { reason = it }
@@ -519,7 +523,7 @@ private fun PatientDischargeEditorDialog(
                         DischargeField("Nombre de quien declara *", declarantName) { declarantName = it }
                         DischargeField("DNI/NIE de quien declara *", declarantDocumentId) { declarantDocumentId = it }
                         DischargeField("Relación con la persona beneficiaria *", declarantRelationship) { declarantRelationship = it }
-                        DischargeField("Fecha de declaración *", declarationDate) { declarationDate = it }
+                        DischargeDateField("Fecha de declaración *", declarationDate) { declarationDate = it }
                     }
                     validationError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -570,6 +574,39 @@ private fun PatientDischargeEditorDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DischargeDatePair(
+    compact: Boolean,
+    firstLabel: String, firstValue: String, onFirstChange: (String) -> Unit,
+    secondLabel: String, secondValue: String, onSecondChange: (String) -> Unit
+) {
+    if (compact) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            DischargeDateField(firstLabel, firstValue, onFirstChange)
+            DischargeDateField(secondLabel, secondValue, onSecondChange)
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.weight(1f)) { DischargeDateField(firstLabel, firstValue, onFirstChange) }
+            Box(Modifier.weight(1f)) { DischargeDateField(secondLabel, secondValue, onSecondChange) }
+        }
+    }
+}
+
+@Composable
+private fun DischargeDateField(label: String, value: String, onChange: (String) -> Unit) {
+    Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            placeholder = { Text("DD-MM-AAAA") },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+            singleLine = true
+        )
     }
 }
 
