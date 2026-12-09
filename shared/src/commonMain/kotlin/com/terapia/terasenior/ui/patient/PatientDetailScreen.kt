@@ -28,8 +28,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -48,6 +46,7 @@ import com.terapia.terasenior.domain.model.patient.OccupationalFollowUp
 import com.terapia.terasenior.domain.model.patient.ManualActivityLog
 import com.terapia.terasenior.domain.model.results.ActivityResult
 import com.terapia.terasenior.ui.components.PaginationControls
+import com.terapia.terasenior.ui.components.DateInputField
 import com.terapia.terasenior.ui.components.LocalTeraseniorLayout
 import com.terapia.terasenior.ui.therapy.ExerciseTranslationUtils
 import com.terapia.terasenior.util.DateUtils
@@ -523,7 +522,7 @@ private fun PatientDischargeEditorDialog(
                         DischargeField("Nombre de quien declara *", declarantName) { declarantName = it }
                         DischargeField("DNI/NIE de quien declara *", declarantDocumentId) { declarantDocumentId = it }
                         DischargeField("Relación con la persona beneficiaria *", declarantRelationship) { declarantRelationship = it }
-                        DischargeDateField("Fecha de declaración *", declarationDate) { declarationDate = it }
+                        DateInputField("Fecha de declaración *", declarationDate) { declarationDate = it }
                     }
                     validationError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -585,28 +584,14 @@ private fun DischargeDatePair(
 ) {
     if (compact) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            DischargeDateField(firstLabel, firstValue, onFirstChange)
-            DischargeDateField(secondLabel, secondValue, onSecondChange)
+            DateInputField(firstLabel, firstValue, onFirstChange)
+            DateInputField(secondLabel, secondValue, onSecondChange)
         }
     } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Box(Modifier.weight(1f)) { DischargeDateField(firstLabel, firstValue, onFirstChange) }
-            Box(Modifier.weight(1f)) { DischargeDateField(secondLabel, secondValue, onSecondChange) }
+            Box(Modifier.weight(1f)) { DateInputField(firstLabel, firstValue, onFirstChange) }
+            Box(Modifier.weight(1f)) { DateInputField(secondLabel, secondValue, onSecondChange) }
         }
-    }
-}
-
-@Composable
-private fun DischargeDateField(label: String, value: String, onChange: (String) -> Unit) {
-    Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        OutlinedTextField(
-            value = value,
-            onValueChange = onChange,
-            placeholder = { Text("DD-MM-AAAA") },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-            singleLine = true
-        )
     }
 }
 
@@ -840,7 +825,7 @@ private fun OccupationalFollowUpEditorDialog(
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DischargeField("Fecha *", followUpDate) { followUpDate = it }
+                    DateInputField("Fecha *", followUpDate) { followUpDate = it }
                     DischargeField("Indicaciones de neuropsicología", indications, 4) { indications = it }
                     DischargeField("Objetivos de tratamiento", objectives, 4) { objectives = it }
                     DischargeField("Intervención realizada", intervention, 5) { intervention = it }
@@ -966,7 +951,7 @@ private fun ManualActivityLogEditorDialog(
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scrollState), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DischargeField("Fecha *", activityDate) { activityDate = it }
+                    DateInputField("Fecha *", activityDate) { activityDate = it }
                     DischargeField("Actividad *", activityName) { activityName = it }
                     DischargeField("Área terapéutica", area) { area = it }
                     Text("Complejidad", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)

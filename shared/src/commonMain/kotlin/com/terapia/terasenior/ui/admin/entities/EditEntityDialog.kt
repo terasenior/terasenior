@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.terapia.terasenior.domain.model.admin.Entity
+import com.terapia.terasenior.ui.components.DateInputField
+import com.terapia.terasenior.util.DateUtils
 
 @Composable
 fun EditEntityDialog(
@@ -22,7 +24,7 @@ fun EditEntityDialog(
     var address by remember { mutableStateOf(entity.address ?: "") }
     var logoUrl by remember { mutableStateOf(entity.logoUrl ?: "") }
     var status by remember { mutableStateOf(entity.status) }
-    var licenseExpiry by remember { mutableStateOf(entity.licenseExpiresAt?.take(10) ?: "") }
+    var licenseExpiry by remember { mutableStateOf(DateUtils.toUserFormat(entity.licenseExpiresAt?.take(10))) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -71,15 +73,10 @@ fun EditEntityDialog(
                     shape = RoundedCornerShape(12.dp)
                 )
 
-                OutlinedTextField(
-                    value = licenseExpiry,
-                    onValueChange = { licenseExpiry = it },
-                    label = { Text("Vencimiento Licencia (AAAA-MM-DD)") },
-                    placeholder = { Text("Ej: 2026-12-31") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                DateInputField("Vencimiento de licencia", licenseExpiry) { licenseExpiry = it }
+                if (!DateUtils.isValidUserDate(licenseExpiry)) {
+                    Text("Indica una fecha válida en formato DD-MM-AAAA.", color = MaterialTheme.colorScheme.error)
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -121,10 +118,10 @@ fun EditEntityDialog(
             Button(
                 onClick = {
                     // Preserve the original timestamp when the displayed date was not edited.
-                    val finalExpiry = if (licenseExpiry == (entity.licenseExpiresAt?.take(10) ?: "")) {
+                    val finalExpiry = if (licenseExpiry == DateUtils.toUserFormat(entity.licenseExpiresAt?.take(10))) {
                         entity.licenseExpiresAt
                     } else {
-                        licenseExpiry.ifBlank { null }
+                        DateUtils.toDbFormat(licenseExpiry)
                     }
                     val finalLogo = if (logoUrl.isBlank()) null else logoUrl
                     onConfirm(entity.copy(
@@ -136,7 +133,7 @@ fun EditEntityDialog(
                         logoUrl = finalLogo
                     ))
                 },
-                enabled = name.isNotBlank() && cif.isNotBlank()
+                enabled = name.isNotBlank() && cif.isNotBlank() && DateUtils.isValidUserDate(licenseExpiry)
             ) {
                 Text("Guardar Cambios")
             }
