@@ -36,6 +36,7 @@ object RealisticExerciseImageCatalog {
     val appointmentCalendar = baseUrl + "realistic_appointment_calendar.png"
     val emotions = baseUrl + "realistic_emotions.png"
     val homeCommunity = baseUrl + "realistic_home_community.png"
+    val memoryUseTools = baseUrl + "memory_use_tools.png"
 
     val objectImages = listOf(apple, dog, cat, banana, cup, clock, chair, phone, book, bus)
 
@@ -64,6 +65,7 @@ object RealisticExerciseImageCatalog {
         appointmentCalendar -> "Observa el calendario: hay una fecha marcada para recordar la cita."
         emotions -> "Observa las expresiones de las personas. Fíjate en cómo se sienten antes de responder."
         homeCommunity -> "Observa las habitaciones y los lugares del barrio. Úsalos como ayuda antes de responder."
+        memoryUseTools -> "Observa los utensilios y busca el que aparece en la pregunta."
         else -> "Observa la imagen con calma. Úsala como ayuda antes de responder."
     }
 

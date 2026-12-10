@@ -51,6 +51,7 @@ import terasenior.shared.generated.resources.realistic_year_months_landscape
 import terasenior.shared.generated.resources.realistic_appointment_calendar
 import terasenior.shared.generated.resources.realistic_emotions
 import terasenior.shared.generated.resources.realistic_home_community
+import terasenior.shared.generated.resources.memory_use_tools
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,14 +159,16 @@ fun OrientationGame(
             Spacer(modifier = Modifier.height(if (compactHeight) 12.dp else 24.dp))
 
             state.imageUrl?.let { imageUrl ->
-                val isLandscapeImage = imageUrl == RealisticExerciseImageCatalog.seasonsLandscape ||
+                val isLandscapeImage = imageUrl == RealisticExerciseImageCatalog.memoryUseTools || imageUrl == RealisticExerciseImageCatalog.seasonsLandscape ||
                     imageUrl == RealisticExerciseImageCatalog.yearMonthsLandscape
                 val landscapeAspectRatio = when (imageUrl) {
+                    RealisticExerciseImageCatalog.memoryUseTools -> 2f
                     RealisticExerciseImageCatalog.seasonsLandscape -> 1672f / 940f
                     RealisticExerciseImageCatalog.yearMonthsLandscape -> 2172f / 724f
                     else -> 1f
                 }
                 val landscapeMaxWidth = when (imageUrl) {
+                    RealisticExerciseImageCatalog.memoryUseTools -> if (compactHeight) 320.dp else 460.dp
                     RealisticExerciseImageCatalog.seasonsLandscape -> if (compactHeight) 320.dp else 500.dp
                     else -> 620.dp
                 }
@@ -266,6 +269,7 @@ fun OrientationGame(
 }
 
 private fun realisticPainterFor(imageUrl: String) = when (imageUrl) {
+    RealisticExerciseImageCatalog.memoryUseTools -> Res.drawable.memory_use_tools
     RealisticExerciseImageCatalog.apple -> Res.drawable.realistic_apple
     RealisticExerciseImageCatalog.banana -> Res.drawable.realistic_banana
     RealisticExerciseImageCatalog.dog -> Res.drawable.realistic_dog

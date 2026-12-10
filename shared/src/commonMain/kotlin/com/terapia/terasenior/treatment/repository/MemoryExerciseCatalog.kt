@@ -19,6 +19,35 @@ object MemoryExerciseCatalog {
         Card("Autobús", "Transporte", "Parada", "Viajar", RealisticExerciseImageCatalog.bus)
     )
 
+    private data class UseItem(val name: String, val purpose: String)
+    private val useItems = listOf(
+        UseItem("cepillo de dientes", "Limpiar los dientes"), UseItem("tijeras", "Cortar papel"),
+        UseItem("llave", "Abrir una cerradura"), UseItem("peine", "Peinar el cabello"),
+        UseItem("cuchara", "Tomar sopa"), UseItem("paraguas", "Protegerse de la lluvia"),
+        UseItem("escoba", "Barrer el suelo"), UseItem("linterna", "Iluminar en la oscuridad"),
+        UseItem("aguja", "Coser una prenda"), UseItem("termómetro", "Medir la temperatura"),
+        UseItem("martillo", "Golpear un clavo"), UseItem("regla", "Medir una longitud"),
+        UseItem("goma de borrar", "Borrar lo escrito a lápiz"), UseItem("sacapuntas", "Sacar punta a un lápiz"),
+        UseItem("sobre", "Guardar una carta para enviarla"), UseItem("sello", "Franquear una carta"),
+        UseItem("monedero", "Guardar monedas"), UseItem("cartera", "Guardar tarjetas y dinero"),
+        UseItem("colador", "Separar el agua de los alimentos"), UseItem("rallador", "Rallar queso"),
+        UseItem("abrebotellas", "Quitar la chapa de una botella"), UseItem("sacacorchos", "Sacar el corcho de una botella"),
+        UseItem("cazo", "Calentar una cantidad pequeña de líquido"), UseItem("sartén", "Freír alimentos"),
+        UseItem("horno", "Hornear alimentos"), UseItem("nevera", "Conservar alimentos en frío"),
+        UseItem("congelador", "Mantener alimentos congelados"), UseItem("plancha", "Alisar la ropa"),
+        UseItem("percha", "Colgar una prenda"), UseItem("pinza de tender", "Sujetar la ropa al tenderla"),
+        UseItem("almohada", "Apoyar la cabeza al dormir"), UseItem("manta", "Abrigar mientras descansamos"),
+        UseItem("toalla", "Secarse después del baño"), UseItem("jabón", "Lavarse las manos"),
+        UseItem("esponja", "Enjabonar el cuerpo"), UseItem("cepillo de uñas", "Limpiar las uñas"),
+        UseItem("cortaúñas", "Cortar las uñas"), UseItem("gafas", "Ayudar a ver mejor"),
+        UseItem("audífono", "Ayudar a escuchar"), UseItem("bastón", "Dar apoyo al caminar"),
+        UseItem("sombrero", "Cubrir la cabeza del sol"), UseItem("bufanda", "Abrigar el cuello"),
+        UseItem("guantes", "Proteger las manos del frío"), UseItem("delantal", "Proteger la ropa al cocinar"),
+        UseItem("papelera", "Depositar papeles de desecho"), UseItem("cubo", "Transportar agua"),
+        UseItem("regadera", "Regar las plantas"), UseItem("pala de jardín", "Remover tierra"),
+        UseItem("despertador", "Avisar a una hora programada"), UseItem("timbre", "Avisar de que alguien llama a la puerta")
+    )
+
     private enum class Family(val title: String, val description: String) {
         VISUAL("Recuerdo visual", "Recuerda un objeto familiar visto en una imagen."),
         ASSOCIATION("Asociaciones", "Relaciona un objeto con una idea cotidiana."),
@@ -42,7 +71,7 @@ object MemoryExerciseCatalog {
                 "guided_memory_${family.name.lowercase()}_$number",
                 spokenTitle(family),
                 family.description,
-                imageFor(family, number, card)
+                if (family == Family.USE) RealisticExerciseImageCatalog.memoryUseTools else imageFor(family, number, card)
             )
         }
     }
@@ -103,7 +132,11 @@ object MemoryExerciseCatalog {
             Family.ASSOCIATION -> association(number, level)
             Family.CATEGORY -> category(card, level)
             Family.LOCATION -> location(number, level)
-            Family.USE -> choice("¿Para qué se usa \"${card.name}\"?", card.use, cards.filter { it.use != card.use }.map { it.use }, level)
+            Family.USE -> {
+                val item = useItems[number - 1]
+                val distractors = useItems.filter { it.purpose != item.purpose }.map { it.purpose }.shuffled()
+                choice("¿Qué función tiene este objeto: ${item.name}?", item.purpose, distractors, level)
+            }
             Family.SEQUENCE -> sequence(number, level)
             Family.DAILY -> daily(number, level)
             Family.PAIRS -> pair(card, level)
@@ -113,7 +146,8 @@ object MemoryExerciseCatalog {
             Family.DECLARATIVE -> declarative(number, level)
             Family.PROCEDURAL -> procedural(number, level)
         }
-        return MemoryQuestion(distinctCatalogPrompt(triple.first, number), triple.second, triple.third, if (family == Family.LOCATION) null else activity.imageUrl)
+        return MemoryQuestion(distinctCatalogPrompt(triple.first, number), triple.second, triple.third,
+            if (family == Family.LOCATION || (family == Family.USE && number > 5)) null else activity.imageUrl)
     }
 
     private data class LocationScenario(val item: String, val place: String)
