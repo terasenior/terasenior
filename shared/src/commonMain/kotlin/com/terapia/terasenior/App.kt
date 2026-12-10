@@ -53,6 +53,9 @@ enum class Screen {
     NUMBER_SEARCH, ATTENTION_GAME, LANGUAGE_GAME, SHAPE_FITTING
 }
 
+/** Versión pública de la aplicación. Actualizar con cada publicación. */
+private const val APP_VERSION = "1.4.0"
+
 // Terasenior App Entry Point (v1.3.49 - Stats Sync & Async Fix)
 @OptIn(ExperimentalMaterial3Api::class, kotlin.time.ExperimentalTime::class)
 @Composable
@@ -72,6 +75,7 @@ fun App() {
         var currentCenterName by remember { mutableStateOf<String?>(null) }
         var currentEntityLogoUrl by remember { mutableStateOf<String?>(null) }
         var activeSessionId by remember { mutableStateOf<String?>(null) }
+        var showAbout by remember { mutableStateOf(false) }
         
         val authRepository = remember { AuthRepository() }
         val entityRepository = remember { SupabaseEntityRepository() }
@@ -102,6 +106,14 @@ fun App() {
                 currentScreen = Screen.THERAPY_DASHBOARD
             }
         } else {
+            if (showAbout) {
+                AlertDialog(
+                    onDismissRequest = { showAbout = false },
+                    title = { Text("Acerca de Terasenior") },
+                    text = { Text("Versión $APP_VERSION") },
+                    confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Cerrar") } }
+                )
+            }
             val userRole = currentUserProfile?.role
             val canAdmin = userRole == UserRole.SUPER_ADMIN || userRole == UserRole.ADMIN_CENTRO
             // La navegación no puede depender de la animación del cajón: en Web
@@ -190,6 +202,13 @@ fun App() {
                             )
                         }
 
+                        NavigationDrawerItem(
+                            label = { Text("Acerca de Terasenior") },
+                            selected = false,
+                            onClick = { showAbout = true; scope.launch { drawerState.close() } },
+                            icon = { Icon(Icons.Default.Info, null) },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        )
                         Spacer(Modifier.weight(1f))
                         TextButton(
                             onClick = {

@@ -29,7 +29,7 @@ fun ReportsScreen() {
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "v1.2.5 • Análisis y reportes clínicos.",
+                text = "Análisis y reportes clínicos.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.Gray
             )
