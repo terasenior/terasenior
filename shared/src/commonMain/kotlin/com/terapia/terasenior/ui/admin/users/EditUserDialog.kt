@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.terapia.terasenior.domain.model.admin.Entity
 import com.terapia.terasenior.domain.model.admin.UserProfile
 import com.terapia.terasenior.models.UserRole
+import com.terapia.terasenior.ui.components.SpanishPhoneField
+import com.terapia.terasenior.util.SpanishPhone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,14 +60,7 @@ fun EditUserDialog(
                     shape = RoundedCornerShape(12.dp)
                 )
 
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text("Teléfono") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                SpanishPhoneField("Teléfono fijo o móvil", phone) { phone = it }
 
                 OutlinedTextField(
                     value = centerName,
@@ -150,7 +145,7 @@ fun EditUserDialog(
                         centerName = centerName.ifBlank { null }
                     ))
                 },
-                enabled = fullName.isNotBlank()
+                enabled = fullName.isNotBlank() && SpanishPhone.isValid(phone)
             ) { Text("Guardar") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }

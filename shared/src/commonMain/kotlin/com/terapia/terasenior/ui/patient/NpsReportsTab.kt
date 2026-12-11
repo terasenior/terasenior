@@ -26,6 +26,7 @@ import com.terapia.terasenior.domain.model.patient.Patient
 import com.terapia.terasenior.data.repository.admin.SupabaseEntityRepository
 import com.terapia.terasenior.supabase
 import com.terapia.terasenior.ui.components.DateInputField
+import com.terapia.terasenior.ui.components.SpanishPhoneField
 import com.terapia.terasenior.ui.components.LocalTeraseniorLayout
 import com.terapia.terasenior.util.DateUtils
 import io.github.jan.supabase.postgrest.postgrest
@@ -134,9 +135,11 @@ internal fun NpsReportsTab(patient: Patient, authorId: String, authorName: Strin
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun NpsReportEditor(patient: Patient, authorName: String, centerName: String, saving: Boolean, saveError: String?, onDismiss: () -> Unit, onSave: (NpsReportContent) -> Unit) {
     var data by remember(patient.id) { mutableStateOf(initialNpsContent(patient, authorName, centerName)) }
     var validationError by remember { mutableStateOf<String?>(null) }
+    var provinceExpanded by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     val layout = LocalTeraseniorLayout.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -154,7 +157,18 @@ private fun NpsReportEditor(patient: Patient, authorName: String, centerName: St
                         NpsField("Nombre y apellidos *", data.patientName) { data = data.copy(patientName = it) }
                         DateInputField("Fecha de nacimiento", data.birthDate) { data = data.copy(birthDate = it) }
                         NpsField("Domicilio", data.address) { data = data.copy(address = it) }
-                        NpsField("Teléfono", data.phone) { data = data.copy(phone = it) }
+                        NpsField("Población", data.city.orEmpty()) { data = data.copy(city = it) }
+                        ExposedDropdownMenuBox(expanded = provinceExpanded, onExpandedChange = { provinceExpanded = it }) {
+                            OutlinedTextField(value = data.province.orEmpty(), onValueChange = {}, readOnly = true,
+                                label = { Text("Provincia") }, trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = provinceExpanded) },
+                                modifier = Modifier.fillMaxWidth().menuAnchor())
+                            ExposedDropdownMenu(expanded = provinceExpanded, onDismissRequest = { provinceExpanded = false }) {
+                                DropdownMenuItem(text = { Text("Sin seleccionar") }, onClick = { data = data.copy(province = ""); provinceExpanded = false })
+                                patientProvinces.forEach { name -> DropdownMenuItem(text = { Text(name) }, onClick = { data = data.copy(province = name); provinceExpanded = false }) }
+                            }
+                        }
+                        NpsField("Código postal", data.postalCode.orEmpty()) { data = data.copy(postalCode = it) }
+                        SpanishPhoneField("Teléfono fijo o móvil", data.phone) { data = data.copy(phone = it) }
                         DateInputField("Fecha de valoración CEDEC", data.assessmentDate) { data = data.copy(assessmentDate = it) }
                         DateInputField("Fecha de llegada al servicio", data.arrivalDate) { data = data.copy(arrivalDate = it) }
                         DateInputField("Fecha de inicio de intervención", data.interventionDate) { data = data.copy(interventionDate = it) }

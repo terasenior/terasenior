@@ -2,6 +2,7 @@ package com.terapia.terasenior.ui.patient
 
 import com.terapia.terasenior.domain.model.patient.Patient
 import com.terapia.terasenior.util.DateUtils
+import com.terapia.terasenior.util.SpanishPhone
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -11,6 +12,9 @@ internal data class NpsReportContent(
     val patientName: String = "",
     val birthDate: String = "",
     val address: String = "",
+    val city: String? = null,
+    val province: String? = null,
+    val postalCode: String? = null,
     val phone: String = "",
     val assessmentDate: String = "",
     val arrivalDate: String = "",
@@ -56,7 +60,10 @@ internal fun initialNpsContent(patient: Patient, author: String, centerName: Str
     center = centerName,
     patientName = patient.fullName,
     birthDate = DateUtils.toUserFormat(patient.birthDate),
-    address = listOfNotNull(patient.address, patient.postalCode, patient.city, patient.province).filter { it.isNotBlank() }.joinToString(", "),
+    address = patient.address.orEmpty(),
+    city = patient.city.orEmpty(),
+    province = patient.province.orEmpty(),
+    postalCode = patient.postalCode.orEmpty(),
     phone = patient.phone.orEmpty(),
     arrivalDate = DateUtils.toUserFormat(patient.admissionDate),
     signatureName = author
@@ -64,6 +71,7 @@ internal fun initialNpsContent(patient: Patient, author: String, centerName: Str
 
 internal fun npsValidationError(content: NpsReportContent): String? = when {
     content.patientName.isBlank() -> "Indica el nombre de la persona."
+    !SpanishPhone.isValid(content.phone) -> "Indica un teléfono fijo o móvil español válido de 9 cifras."
     content.reportDate.isBlank() || !DateUtils.isValidUserDate(content.reportDate) -> "Indica una fecha de informe válida en formato DD-MM-AAAA."
     listOf(content.birthDate, content.assessmentDate, content.arrivalDate, content.interventionDate).any { !DateUtils.isValidUserDate(it) } -> "Revisa las fechas: usa el formato DD-MM-AAAA."
     listOf(content.prescribedSessions, content.completedSessions).any { it.isNotBlank() && (it.any { c -> !c.isDigit() } || it.length > 6) } -> "El número de sesiones debe ser un número entero positivo o cero."
@@ -82,6 +90,9 @@ internal fun npsPrintText(content: NpsReportContent): String {
         appendLine("Nombre y apellidos: ${shown(content.patientName)}")
         appendLine("Fecha de nacimiento: ${shown(content.birthDate)}")
         appendLine("Domicilio: ${shown(content.address)}")
+        content.city?.let { appendLine("Población: ${shown(it)}") }
+        content.province?.let { appendLine("Provincia: ${shown(it)}") }
+        content.postalCode?.let { appendLine("Código postal: ${shown(it)}") }
         appendLine("Teléfono: ${shown(content.phone)}")
         appendLine("Fecha de valoración CEDEC: ${shown(content.assessmentDate)}")
         appendLine("Fecha de llegada al servicio: ${shown(content.arrivalDate)}")

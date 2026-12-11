@@ -5,7 +5,7 @@ Requisitos extraídos de la plantilla facilitada para el informe de neuropsicolo
 ## Identificación
 
 - Centro.
-- Nombre y apellidos, fecha de nacimiento, domicilio y teléfono de la persona.
+- Nombre y apellidos, fecha de nacimiento, domicilio, población, provincia, código postal y teléfono fijo o móvil español de la persona.
 - Fechas de valoración CEDEC, llegada al servicio e inicio de intervención.
 
 ## Plan terapéutico

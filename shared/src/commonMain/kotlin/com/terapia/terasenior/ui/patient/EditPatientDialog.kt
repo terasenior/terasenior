@@ -16,6 +16,8 @@ import com.terapia.terasenior.domain.model.patient.Patient
 import com.terapia.terasenior.domain.model.patient.PatientStatus
 import com.terapia.terasenior.util.DateUtils
 import com.terapia.terasenior.ui.components.DateInputField
+import com.terapia.terasenior.ui.components.SpanishPhoneField
+import com.terapia.terasenior.util.SpanishPhone
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -46,6 +48,7 @@ fun EditPatientDialog(
 
     var selectedTab by remember { mutableStateOf(0) }
     val datesValid = listOf(birthDate, admissionDate, dischargeDate).all(DateUtils::isValidUserDate)
+    val phonesValid = listOf(phone, contactPhone).all(SpanishPhone::isValid)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -99,12 +102,12 @@ fun EditPatientDialog(
                                 OutlinedTextField(value = postalCode, onValueChange = { postalCode = it }, label = { Text("CP") }, modifier = Modifier.width(100.dp), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                             }
                             OutlinedTextField(value = province, onValueChange = { province = it }, label = { Text("Provincia") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-                            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Teléfono Principal") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                            SpanishPhoneField("Teléfono fijo o móvil del paciente", phone) { phone = it }
                         }
                         3 -> {
                             Text("Referente de Emergencia", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             OutlinedTextField(value = contactName, onValueChange = { contactName = it }, label = { Text("Nombre Familiar") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-                            OutlinedTextField(value = contactPhone, onValueChange = { contactPhone = it }, label = { Text("Teléfono Familiar") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                            SpanishPhoneField("Teléfono fijo o móvil del familiar", contactPhone) { contactPhone = it }
                             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                             Text("Observaciones del Terapeuta", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             OutlinedTextField(
@@ -122,6 +125,7 @@ fun EditPatientDialog(
         confirmButton = {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
             if (!datesValid) Text("Revisa las fechas: DD-MM-AAAA", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (!phonesValid) Text("Revisa los teléfonos en Contacto o Notas", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { 
                     onConfirm(patient.copy(
@@ -135,7 +139,7 @@ fun EditPatientDialog(
                         contactPhone = contactPhone, notes = notes, status = status
                     ))
                 },
-                enabled = firstName.isNotBlank() && lastName.isNotBlank() && datesValid && !isLoading,
+                enabled = firstName.isNotBlank() && lastName.isNotBlank() && datesValid && phonesValid && !isLoading,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp)) else Text("Guardar Cambios")

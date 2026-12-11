@@ -22,9 +22,11 @@ import androidx.compose.ui.window.DialogProperties
 import com.terapia.terasenior.domain.model.patient.PatientStatus
 import com.terapia.terasenior.util.DateUtils
 import com.terapia.terasenior.ui.components.DateInputField
+import com.terapia.terasenior.ui.components.SpanishPhoneField
+import com.terapia.terasenior.util.SpanishPhone
 import kotlinx.coroutines.launch
 
-private val patientProvinces = listOf("Álava", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz", "Barcelona", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón", "Ciudad Real", "Córdoba", "A Coruña", "Cuenca", "Girona", "Granada", "Guadalajara", "Gipuzkoa", "Huelva", "Huesca", "Illes Balears", "Jaén", "León", "Lleida", "Lugo", "Madrid", "Málaga", "Murcia", "Navarra", "Ourense", "Palencia", "Las Palmas", "Pontevedra", "La Rioja", "Salamanca", "Santa Cruz de Tenerife", "Segovia", "Sevilla", "Soria", "Tarragona", "Teruel", "Toledo", "Valencia", "Valladolid", "Bizkaia", "Zamora", "Zaragoza", "Ceuta", "Melilla")
+internal val patientProvinces = listOf("Álava", "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz", "Barcelona", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón", "Ciudad Real", "Córdoba", "A Coruña", "Cuenca", "Girona", "Granada", "Guadalajara", "Gipuzkoa", "Huelva", "Huesca", "Illes Balears", "Jaén", "León", "Lleida", "Lugo", "Madrid", "Málaga", "Murcia", "Navarra", "Ourense", "Palencia", "Las Palmas", "Pontevedra", "La Rioja", "Salamanca", "Santa Cruz de Tenerife", "Segovia", "Sevilla", "Soria", "Tarragona", "Teruel", "Toledo", "Valencia", "Valladolid", "Bizkaia", "Zamora", "Zaragoza", "Ceuta", "Melilla")
 
 internal fun isValidPatientNif(value: String): Boolean {
     val normalized = value.trim().uppercase()
@@ -83,6 +85,7 @@ fun CreatePatientDialog(
     val scope = rememberCoroutineScope()
     val nifValid = isValidPatientNif(nif)
     val datesValid = listOf(birthDate, admissionDate).all(DateUtils::isValidUserDate)
+    val phonesValid = listOf(phone, contactPhone).all(SpanishPhone::isValid)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -148,12 +151,12 @@ fun CreatePatientDialog(
                                     patientProvinces.forEach { name -> DropdownMenuItem(text = { Text(name) }, onClick = { province = name; provinceExpanded = false }) }
                                 }
                             }
-                            OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Teléfono Paciente") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                            SpanishPhoneField("Teléfono fijo o móvil del paciente", phone) { phone = it }
                             
                             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                             Text("Persona de Referencia", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                             OutlinedTextField(value = contactName, onValueChange = { contactName = it }, label = { Text("Nombre Referente") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-                            OutlinedTextField(value = contactPhone, onValueChange = { contactPhone = it }, label = { Text("Teléfono Referente") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                            SpanishPhoneField("Teléfono fijo o móvil del referente", contactPhone) { contactPhone = it }
                         }
                         3 -> {
                             Text("Información Clínica y Notas", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
@@ -188,6 +191,7 @@ fun CreatePatientDialog(
             Column(horizontalAlignment = Alignment.End) {
             if (!nifValid) Text("Revisa el DNI/NIE en Admin", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             if (!datesValid) Text("Revisa las fechas: DD-MM-AAAA", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (!phonesValid) Text("Revisa los teléfonos en Contacto", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = { 
                     onConfirm(
@@ -198,7 +202,7 @@ fun CreatePatientDialog(
                         address, city, postalCode, province, phone, contactName, contactPhone, notes, status
                     ) 
                 },
-                enabled = firstName.isNotBlank() && lastName.isNotBlank() && nifValid && datesValid && !isLoading,
+                enabled = firstName.isNotBlank() && lastName.isNotBlank() && nifValid && datesValid && phonesValid && !isLoading,
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Finalizar Alta")

@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.terapia.terasenior.domain.model.admin.Entity
 import com.terapia.terasenior.models.UserRole
+import com.terapia.terasenior.ui.components.SpanishPhoneField
+import com.terapia.terasenior.util.SpanishPhone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,14 +96,7 @@ fun CreateUserDialog(
                     isError = confirmPassword.isNotEmpty() && confirmPassword != password
                 )
 
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text("Teléfono (Opcional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                SpanishPhoneField("Teléfono fijo o móvil (opcional)", phone) { phone = it }
 
                 OutlinedTextField(
                     value = centerName,
@@ -203,7 +198,7 @@ fun CreateUserDialog(
                         isActive, centerName.ifBlank { null })
                 },
                 enabled = fullName.isNotBlank() && email.contains("@") && 
-                          password.length >= 6 && password == confirmPassword &&
+                          password.length >= 6 && password == confirmPassword && SpanishPhone.isValid(phone) &&
                           (selectedRole == UserRole.SUPER_ADMIN || selectedEntity != null),
                 shape = RoundedCornerShape(12.dp)
             ) {
