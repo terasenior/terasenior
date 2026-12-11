@@ -37,6 +37,7 @@ object RealisticExerciseImageCatalog {
     val emotions = baseUrl + "realistic_emotions.png"
     val homeCommunity = baseUrl + "realistic_home_community.png"
     val memoryUseTools = baseUrl + "memory_use_tools.png"
+    val memoryUseImages = (1..50).map { baseUrl + "memory_use_${it.toString().padStart(2, '0')}.png" }
 
     val objectImages = listOf(apple, dog, cat, banana, cup, clock, chair, phone, book, bus)
 

@@ -54,7 +54,7 @@ enum class Screen {
 }
 
 /** Versión pública de la aplicación. Actualizar con cada publicación. */
-private const val APP_VERSION = "1.4.0"
+private const val APP_VERSION = "1.4.1"
 
 // Terasenior App Entry Point (v1.3.49 - Stats Sync & Async Fix)
 @OptIn(ExperimentalMaterial3Api::class, kotlin.time.ExperimentalTime::class)

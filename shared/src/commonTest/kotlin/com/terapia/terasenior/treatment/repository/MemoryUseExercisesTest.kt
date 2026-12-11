@@ -20,7 +20,7 @@ class MemoryUseExercisesTest {
             assertFalse(question.text.contains("gato", ignoreCase = true))
             assertFalse(question.text.contains("perro", ignoreCase = true))
         }
-        assertTrue(questions.take(5).all { it.imageUrl == RealisticExerciseImageCatalog.memoryUseTools })
-        assertTrue(questions.drop(5).all { it.imageUrl == null })
+        assertEquals(RealisticExerciseImageCatalog.memoryUseImages, questions.map { it.imageUrl })
+        assertEquals(50, questions.map { it.imageUrl }.distinct().size)
     }
 }

@@ -52,6 +52,56 @@ import terasenior.shared.generated.resources.realistic_appointment_calendar
 import terasenior.shared.generated.resources.realistic_emotions
 import terasenior.shared.generated.resources.realistic_home_community
 import terasenior.shared.generated.resources.memory_use_tools
+import terasenior.shared.generated.resources.memory_use_01
+import terasenior.shared.generated.resources.memory_use_02
+import terasenior.shared.generated.resources.memory_use_03
+import terasenior.shared.generated.resources.memory_use_04
+import terasenior.shared.generated.resources.memory_use_05
+import terasenior.shared.generated.resources.memory_use_06
+import terasenior.shared.generated.resources.memory_use_07
+import terasenior.shared.generated.resources.memory_use_08
+import terasenior.shared.generated.resources.memory_use_09
+import terasenior.shared.generated.resources.memory_use_10
+import terasenior.shared.generated.resources.memory_use_11
+import terasenior.shared.generated.resources.memory_use_12
+import terasenior.shared.generated.resources.memory_use_13
+import terasenior.shared.generated.resources.memory_use_14
+import terasenior.shared.generated.resources.memory_use_15
+import terasenior.shared.generated.resources.memory_use_16
+import terasenior.shared.generated.resources.memory_use_17
+import terasenior.shared.generated.resources.memory_use_18
+import terasenior.shared.generated.resources.memory_use_19
+import terasenior.shared.generated.resources.memory_use_20
+import terasenior.shared.generated.resources.memory_use_21
+import terasenior.shared.generated.resources.memory_use_22
+import terasenior.shared.generated.resources.memory_use_23
+import terasenior.shared.generated.resources.memory_use_24
+import terasenior.shared.generated.resources.memory_use_25
+import terasenior.shared.generated.resources.memory_use_26
+import terasenior.shared.generated.resources.memory_use_27
+import terasenior.shared.generated.resources.memory_use_28
+import terasenior.shared.generated.resources.memory_use_29
+import terasenior.shared.generated.resources.memory_use_30
+import terasenior.shared.generated.resources.memory_use_31
+import terasenior.shared.generated.resources.memory_use_32
+import terasenior.shared.generated.resources.memory_use_33
+import terasenior.shared.generated.resources.memory_use_34
+import terasenior.shared.generated.resources.memory_use_35
+import terasenior.shared.generated.resources.memory_use_36
+import terasenior.shared.generated.resources.memory_use_37
+import terasenior.shared.generated.resources.memory_use_38
+import terasenior.shared.generated.resources.memory_use_39
+import terasenior.shared.generated.resources.memory_use_40
+import terasenior.shared.generated.resources.memory_use_41
+import terasenior.shared.generated.resources.memory_use_42
+import terasenior.shared.generated.resources.memory_use_43
+import terasenior.shared.generated.resources.memory_use_44
+import terasenior.shared.generated.resources.memory_use_45
+import terasenior.shared.generated.resources.memory_use_46
+import terasenior.shared.generated.resources.memory_use_47
+import terasenior.shared.generated.resources.memory_use_48
+import terasenior.shared.generated.resources.memory_use_49
+import terasenior.shared.generated.resources.memory_use_50
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -269,6 +319,56 @@ fun OrientationGame(
 }
 
 private fun realisticPainterFor(imageUrl: String) = when (imageUrl) {
+    RealisticExerciseImageCatalog.memoryUseImages[0] -> Res.drawable.memory_use_01
+    RealisticExerciseImageCatalog.memoryUseImages[1] -> Res.drawable.memory_use_02
+    RealisticExerciseImageCatalog.memoryUseImages[2] -> Res.drawable.memory_use_03
+    RealisticExerciseImageCatalog.memoryUseImages[3] -> Res.drawable.memory_use_04
+    RealisticExerciseImageCatalog.memoryUseImages[4] -> Res.drawable.memory_use_05
+    RealisticExerciseImageCatalog.memoryUseImages[5] -> Res.drawable.memory_use_06
+    RealisticExerciseImageCatalog.memoryUseImages[6] -> Res.drawable.memory_use_07
+    RealisticExerciseImageCatalog.memoryUseImages[7] -> Res.drawable.memory_use_08
+    RealisticExerciseImageCatalog.memoryUseImages[8] -> Res.drawable.memory_use_09
+    RealisticExerciseImageCatalog.memoryUseImages[9] -> Res.drawable.memory_use_10
+    RealisticExerciseImageCatalog.memoryUseImages[10] -> Res.drawable.memory_use_11
+    RealisticExerciseImageCatalog.memoryUseImages[11] -> Res.drawable.memory_use_12
+    RealisticExerciseImageCatalog.memoryUseImages[12] -> Res.drawable.memory_use_13
+    RealisticExerciseImageCatalog.memoryUseImages[13] -> Res.drawable.memory_use_14
+    RealisticExerciseImageCatalog.memoryUseImages[14] -> Res.drawable.memory_use_15
+    RealisticExerciseImageCatalog.memoryUseImages[15] -> Res.drawable.memory_use_16
+    RealisticExerciseImageCatalog.memoryUseImages[16] -> Res.drawable.memory_use_17
+    RealisticExerciseImageCatalog.memoryUseImages[17] -> Res.drawable.memory_use_18
+    RealisticExerciseImageCatalog.memoryUseImages[18] -> Res.drawable.memory_use_19
+    RealisticExerciseImageCatalog.memoryUseImages[19] -> Res.drawable.memory_use_20
+    RealisticExerciseImageCatalog.memoryUseImages[20] -> Res.drawable.memory_use_21
+    RealisticExerciseImageCatalog.memoryUseImages[21] -> Res.drawable.memory_use_22
+    RealisticExerciseImageCatalog.memoryUseImages[22] -> Res.drawable.memory_use_23
+    RealisticExerciseImageCatalog.memoryUseImages[23] -> Res.drawable.memory_use_24
+    RealisticExerciseImageCatalog.memoryUseImages[24] -> Res.drawable.memory_use_25
+    RealisticExerciseImageCatalog.memoryUseImages[25] -> Res.drawable.memory_use_26
+    RealisticExerciseImageCatalog.memoryUseImages[26] -> Res.drawable.memory_use_27
+    RealisticExerciseImageCatalog.memoryUseImages[27] -> Res.drawable.memory_use_28
+    RealisticExerciseImageCatalog.memoryUseImages[28] -> Res.drawable.memory_use_29
+    RealisticExerciseImageCatalog.memoryUseImages[29] -> Res.drawable.memory_use_30
+    RealisticExerciseImageCatalog.memoryUseImages[30] -> Res.drawable.memory_use_31
+    RealisticExerciseImageCatalog.memoryUseImages[31] -> Res.drawable.memory_use_32
+    RealisticExerciseImageCatalog.memoryUseImages[32] -> Res.drawable.memory_use_33
+    RealisticExerciseImageCatalog.memoryUseImages[33] -> Res.drawable.memory_use_34
+    RealisticExerciseImageCatalog.memoryUseImages[34] -> Res.drawable.memory_use_35
+    RealisticExerciseImageCatalog.memoryUseImages[35] -> Res.drawable.memory_use_36
+    RealisticExerciseImageCatalog.memoryUseImages[36] -> Res.drawable.memory_use_37
+    RealisticExerciseImageCatalog.memoryUseImages[37] -> Res.drawable.memory_use_38
+    RealisticExerciseImageCatalog.memoryUseImages[38] -> Res.drawable.memory_use_39
+    RealisticExerciseImageCatalog.memoryUseImages[39] -> Res.drawable.memory_use_40
+    RealisticExerciseImageCatalog.memoryUseImages[40] -> Res.drawable.memory_use_41
+    RealisticExerciseImageCatalog.memoryUseImages[41] -> Res.drawable.memory_use_42
+    RealisticExerciseImageCatalog.memoryUseImages[42] -> Res.drawable.memory_use_43
+    RealisticExerciseImageCatalog.memoryUseImages[43] -> Res.drawable.memory_use_44
+    RealisticExerciseImageCatalog.memoryUseImages[44] -> Res.drawable.memory_use_45
+    RealisticExerciseImageCatalog.memoryUseImages[45] -> Res.drawable.memory_use_46
+    RealisticExerciseImageCatalog.memoryUseImages[46] -> Res.drawable.memory_use_47
+    RealisticExerciseImageCatalog.memoryUseImages[47] -> Res.drawable.memory_use_48
+    RealisticExerciseImageCatalog.memoryUseImages[48] -> Res.drawable.memory_use_49
+    RealisticExerciseImageCatalog.memoryUseImages[49] -> Res.drawable.memory_use_50
     RealisticExerciseImageCatalog.memoryUseTools -> Res.drawable.memory_use_tools
     RealisticExerciseImageCatalog.apple -> Res.drawable.realistic_apple
     RealisticExerciseImageCatalog.banana -> Res.drawable.realistic_banana

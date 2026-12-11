@@ -71,7 +71,7 @@ object MemoryExerciseCatalog {
                 "guided_memory_${family.name.lowercase()}_$number",
                 spokenTitle(family),
                 family.description,
-                if (family == Family.USE) RealisticExerciseImageCatalog.memoryUseTools else imageFor(family, number, card)
+                if (family == Family.USE) RealisticExerciseImageCatalog.memoryUseImages[number - 1] else imageFor(family, number, card)
             )
         }
     }
@@ -147,7 +147,7 @@ object MemoryExerciseCatalog {
             Family.PROCEDURAL -> procedural(number, level)
         }
         return MemoryQuestion(distinctCatalogPrompt(triple.first, number), triple.second, triple.third,
-            if (family == Family.LOCATION || (family == Family.USE && number > 5)) null else activity.imageUrl)
+            if (family == Family.LOCATION) null else activity.imageUrl)
     }
 
     private data class LocationScenario(val item: String, val place: String)
