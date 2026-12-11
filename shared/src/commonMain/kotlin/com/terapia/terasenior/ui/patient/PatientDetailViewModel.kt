@@ -60,6 +60,9 @@ class PatientDetailViewModel(
     private val currentProfessionalRole: String
 ) : ViewModel() {
 
+    internal val reportAuthorId: String get() = currentProfessionalId
+    internal val reportAuthorName: String get() = currentProfessionalName
+
     private val _uiState = MutableStateFlow<PatientDetailUiState>(PatientDetailUiState.Loading)
     val uiState: StateFlow<PatientDetailUiState> = _uiState.asStateFlow()
 

@@ -115,6 +115,7 @@ fun PatientDetailScreen(
                         Tab(selected = selectedTab == 5, onClick = { selectedTab = 5 }, text = { Text("Historia TO") })
                         Tab(selected = selectedTab == 6, onClick = { selectedTab = 6 }, text = { Text("Seguimiento TO") })
                         Tab(selected = selectedTab == 7, onClick = { selectedTab = 7 }, text = { Text("Registro manual") })
+                        Tab(selected = selectedTab == 8, onClick = { selectedTab = 8 }, text = { Text("Informes NPS") })
                     }
 
                     Box(modifier = Modifier.weight(1f)) {
@@ -127,6 +128,7 @@ fun PatientDetailScreen(
                             5 -> OccupationalHistoryTab(state, viewModel)
                             6 -> OccupationalFollowUpTab(state, viewModel)
                             7 -> ManualActivityLogTab(state, viewModel)
+                            8 -> NpsReportsTab(state.patient, viewModel.reportAuthorId, viewModel.reportAuthorName)
                         }
                     }
                 }
